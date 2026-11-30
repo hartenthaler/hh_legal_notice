@@ -9,7 +9,7 @@
 
 This [webtrees](https://www.webtrees.net) module adds a footer link to a legal notice and privacy policy page.
 
-Current module version: **2.2.6.10**.
+Current module version: **2.2.6.11**.
 
 > [!IMPORTANT]
 > This module does not provide legal advice.
@@ -128,6 +128,19 @@ automated collection, scraping, data mining, AI-system use, technical measures a
 automated access, and copyright enforcement.
 
 <a name="WhatsNew"></a>
+## ✨ What's new in 2.2.6.11
+
+The privacy policy now includes local personal-data categories reported by other
+enabled modules, such as DNA data. Reports for the same category are consolidated
+without losing each module’s description and data kinds. Special categories are
+listed in their dedicated subsection, or remain explicitly labelled in the
+general category list if that subsection is disabled.
+
+Faulty provider metadata or errors while preparing a report no longer interrupt
+the generated privacy policy. See the
+[release notes](docs/release-notes-v2.2.6.11.md) and
+[provider contract](docs/privacy-notices-contract.md).
+
 ## ✨ What's new in 2.2.6.10
 
 This release adds compatibility with webtrees 2.2 and 2.3. It also separates the module from the Core `PrivacyPolicy` implementation, so the module owns its privacy-policy and footer behavior.
