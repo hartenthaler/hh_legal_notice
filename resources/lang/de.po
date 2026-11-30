@@ -3309,3 +3309,23 @@ msgstr "Wenn eine Verletzung des Schutzes personenbezogener Daten voraussichtlic
 #: resources/views/page/sections/security-measures.phtml
 msgid "Where required by applicable law, the competent authority and the affected persons are notified."
 msgstr "Soweit nach geltendem Recht erforderlich, werden die zuständige Behörde und die betroffenen Personen benachrichtigt."
+
+#: resources/views/page/sections/data-categories.phtml
+msgid "In addition, extension modules installed on this website store or process the following categories of personal data:"
+msgstr "Zusätzlich speichern oder verarbeiten auf dieser Website installierte Erweiterungsmodule die folgenden Kategorien personenbezogener Daten:"
+
+#: resources/views/page/sections/data-categories.phtml
+msgid "In addition, extension modules installed on this website store or process the following special categories of personal data:"
+msgstr "Zusätzlich speichern oder verarbeiten auf dieser Website installierte Erweiterungsmodule die folgenden besonderen Kategorien personenbezogener Daten:"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "special category of personal data"
+msgstr "besondere Kategorie personenbezogener Daten"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Module:"
+msgstr "Modul:"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Data stored or processed:"
+msgstr "Gespeicherte oder verarbeitete Daten:"

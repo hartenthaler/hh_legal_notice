@@ -1,0 +1,45 @@
+<?php
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * Personal-data categories reported by other modules via privacyNotices().
+ *
+ * @var list<array<string,mixed>> $categories
+ */
+?>
+
+<ul>
+    <?php foreach ($categories as $category) : ?>
+        <li>
+            <strong><?= e(implode(' / ', $category['names'])) ?></strong>
+            <?php if ($category['special_category']) : ?>
+                (<?= I18N::translate('special category of personal data') ?>)
+            <?php endif ?>
+            <ul>
+                <?php foreach ($category['usages'] as $usage) : ?>
+                    <li>
+                        <?= I18N::translate('Module:') ?>
+                        <?= e($usage['module_title'] !== '' ? $usage['module_title'] : $usage['module_name']) ?>
+                        <?php if ($usage['module_title'] !== '' && $usage['module_title'] !== $usage['module_name']) : ?>
+                            (<code><?= e($usage['module_name']) ?></code>)
+                        <?php endif ?>
+                        <?php if ($usage['description'] !== '') : ?>
+                            <br>
+                            <?= e($usage['description']) ?>
+                        <?php endif ?>
+                        <?php if (count($usage['data']) > 0) : ?>
+                            <br>
+                            <?= I18N::translate('Data stored or processed:') ?>
+                            <ul>
+                                <?php foreach ($usage['data'] as $dataCategory) : ?>
+                                    <li><?= e($dataCategory) ?></li>
+                                <?php endforeach ?>
+                            </ul>
+                        <?php endif ?>
+                    </li>
+                <?php endforeach ?>
+            </ul>
+        </li>
+    <?php endforeach ?>
+</ul>
