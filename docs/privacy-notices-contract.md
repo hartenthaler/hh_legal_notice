@@ -27,15 +27,18 @@ A future neutral shared contract is discussed separately in GitHub issue #124.
 
 ## Return structure
 
-The method returns an array with either or both of these optional keys:
+The method returns an array with any combination of these optional keys:
 
 ```php
 [
     'third_party_services' => [
-        // Service definitions
+        // Service definitions: where data is sent
     ],
     'security_measures' => [
-        // Plain-text descriptions
+        // Plain-text descriptions: how data is protected
+    ],
+    'personal_data' => [
+        // Data categories: what the module itself stores or processes
     ],
 ]
 ```
@@ -95,6 +98,54 @@ encrypted credential storage or local caching that reduces external requests.
 
 Do not report aspirations or generic security claims. Report only measures
 that the module actually implements.
+
+### `personal_data`
+
+Each entry describes one category of personal data that the supplying module
+itself stores or processes on this website, beyond the usual genealogical
+records of webtrees. Typical examples are DNA test results, health records, or
+other data for which a separate module provides storage or evaluation.
+
+| Field | Required | Type | Meaning |
+| --- | --- | --- | --- |
+| `category_id` | no | string | Stable category identity used to merge reports from several modules, for example `genetic-data`. |
+| `name` | yes | string | Short human-readable name of the data category. |
+| `special_category` | no | bool | `true` if the category is a special category of personal data under Article 9 GDPR, such as genetic data, health data, or data revealing ethnic origin or religious beliefs. Default `false`. |
+| `description` | no | string | Plain-text explanation of what the module stores or processes and why. |
+| `data` | no | list of strings | Plain-text list of the concrete kinds of data stored or processed. |
+
+`name` must contain non-whitespace text. Otherwise `hh_legal_notice` ignores
+the complete entry.
+
+Recommended `category_id` values for common cases are `genetic-data`,
+`health-data`, `biometric-data`, `ethnic-origin`, `religious-beliefs`, and
+`political-opinions`. Entries with the same non-empty `category_id` are
+consolidated: every supplying module is listed with its own description and
+data, and the consolidated category counts as special if any report marks it
+as special. IDs are compared case-insensitively after trimming whitespace;
+prefer lowercase ASCII IDs such as those above. Without a `category_id`, entries
+of different modules are never merged. Within the same module, entries with the
+same name (ignoring case) are consolidated while preserving distinct usages.
+
+Presentation in the generated privacy policy:
+
+- special categories are listed in the section *Special categories of personal
+  data*, after the general text about sensitive genealogical data;
+- other categories are listed in the section *Categories of data* after the
+  general list of data categories;
+- if the administrator disabled the section on special categories, special
+  categories are listed with the other categories and marked as special.
+
+The legal basis, retention periods, and protection periods after death are
+stated by `hh_legal_notice` based on the administrator's settings. Do not
+include them in `description`.
+
+Use `personal_data` only for data stored or processed on this website. If the
+module sends such data to an external service, also report that service under
+`third_party_services`. Measures that specifically protect the reported data,
+such as restricted visibility, belong in `security_measures`.
+Reporting a category does not itself enforce privacy, access or retention rules
+in the supplying module; these remain that module’s responsibility.
 
 ## Content rules
 
@@ -185,19 +236,57 @@ public function privacyNotices(): array
 }
 ```
 
+## Example: a module that stores DNA data
+
+A module that stores DNA test results locally and contacts no external
+service reports only `personal_data`, plus any protection it really
+implements:
+
+```php
+public function privacyNotices(): array
+{
+    return [
+        'personal_data' => [
+            [
+                'category_id'      => 'genetic-data',
+                'special_category' => true,
+                'name'             => I18N::translate('DNA test results'),
+                'description'      => I18N::translate(
+                    'The module stores DNA test results and DNA matches of individuals in the family tree in the webtrees database.'
+                ),
+                'data'             => [
+                    I18N::translate('Testing company and type of test.'),
+                    I18N::translate('Shared DNA segments and centimorgan values of DNA matches.'),
+                    I18N::translate('Haplogroups.'),
+                ],
+            ],
+        ],
+        'security_measures' => [
+            I18N::translate('DNA data is shown only to users with the role of a manager.'),
+        ],
+    ];
+}
+```
+
+The descriptions and data kinds are illustrations; report exactly what the
+module stores. Because the method has no tree parameter, it is enough to state
+that the module can store such data when it is enabled.
+
 ## Defensive processing
 
 `hh_legal_notice` treats supplying modules as optional:
 
 - only enabled modules are inspected;
 - only callable `privacyNotices()` methods are invoked;
-- exceptions and other `Throwable` errors from a provider are caught;
+- exceptions and other `Throwable` errors from a provider are caught, including
+  failures while reading its metadata or normalizing its reported values;
 - non-array return values are ignored;
 - malformed service entries are ignored;
 - missing top-level lists are treated as empty;
 - for backwards compatibility, a scalar `data` string is treated as one data
   category, a scalar `security_measures` string as one measure, and one
-  associative `third_party_services` service object as a one-element list.
+  associative `third_party_services` service object as a one-element list;
+  the same applies to a single associative `personal_data` entry.
 
 This prevents one incompatible provider from breaking the generated legal
 notice. It does not replace testing by the supplying module. Module authors
@@ -217,3 +306,17 @@ modules should:
 
 Changes that reinterpret existing fields should be avoided. New optional fields
 may be introduced later without invalidating existing suppliers.
+
+## Regression checks
+
+With a separate webtrees checkout and its Composer dependencies installed, run:
+
+```sh
+php tests/privacy-notices.php /path/to/webtrees
+```
+
+The checks exercise the collector and actual section templates with in-memory
+provider fixtures, without using an installed database. They cover consolidation,
+module provenance, special-category promotion and fallback, escaping, disabled
+providers and provider failures. A full browser check in a running webtrees
+installation remains a separate validation step.

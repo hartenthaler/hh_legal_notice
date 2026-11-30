@@ -131,7 +131,7 @@ class LegalNoticeFooterModule extends AbstractModule
     private const RESEARCH_SECTION_COMMUNITY = 'ResearchCommunity';
     private const RESEARCH_SECTION_TEST = 'ResearchTest';
 
-    /** @var array{third_party_services:list<array<string,mixed>>,security_measures:list<string>}|null */
+    /** @var array{third_party_services:list<array<string,mixed>>,security_measures:list<string>,personal_data:list<array<string,mixed>>}|null */
     private ?array $modulePrivacyNoticesCache = null;
 
     // old module name
@@ -1647,6 +1647,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'thirdPartyServices'        => $this->thirdPartyServices($tree, $user),
             'cookiesServices'           => [],
             'moduleSecurityMeasures'     => $this->moduleSecurityMeasures(),
+            'modulePersonalData'        => $this->modulePersonalData(),
             //'usercentricsLanguages' => self::USERCENTRICS_LANGUAGES,
             'https'                     => legalNoticeSupport::getHttps($request),
             'hostingDomain'             => LegalNoticeSupport::getHostName($request),
@@ -2084,7 +2085,7 @@ class LegalNoticeFooterModule extends AbstractModule
      * modules may expose a public privacyNotices() method without importing a
      * shared interface from this module.
      *
-     * @return array{third_party_services:list<array<string,mixed>>,security_measures:list<string>}
+     * @return array{third_party_services:list<array<string,mixed>>,security_measures:list<string>,personal_data:list<array<string,mixed>>}
      */
     private function modulePrivacyNotices(): array
     {
@@ -2095,6 +2096,7 @@ class LegalNoticeFooterModule extends AbstractModule
         $notices = [
             'third_party_services' => [],
             'security_measures' => [],
+            'personal_data' => [],
         ];
 
         foreach ($this->moduleService->all() as $module) {
@@ -2102,48 +2104,78 @@ class LegalNoticeFooterModule extends AbstractModule
                 continue;
             }
 
+            $providerNotices = ['third_party_services' => [], 'security_measures' => [], 'personal_data' => []];
+
             try {
                 $moduleNotices = $module->privacyNotices();
-            } catch (Throwable) {
-                continue;
-            }
+                if (!is_array($moduleNotices)) {
+                    continue;
+                }
 
-            if (!is_array($moduleNotices)) {
-                continue;
-            }
+                $thirdPartyServices = $moduleNotices['third_party_services'] ?? [];
+                if (is_array($thirdPartyServices)
+                    && !array_is_list($thirdPartyServices)
+                    && (array_key_exists('name', $thirdPartyServices) || array_key_exists('url', $thirdPartyServices))) {
+                    $thirdPartyServices = [$thirdPartyServices];
+                }
 
-            $thirdPartyServices = $moduleNotices['third_party_services'] ?? [];
-            if (is_array($thirdPartyServices)
-                && !array_is_list($thirdPartyServices)
-                && (array_key_exists('name', $thirdPartyServices) || array_key_exists('url', $thirdPartyServices))) {
-                $thirdPartyServices = [$thirdPartyServices];
-            }
+                if (!is_array($thirdPartyServices)) {
+                    $thirdPartyServices = [];
+                }
 
-            if (!is_array($thirdPartyServices)) {
-                $thirdPartyServices = [];
-            }
+                foreach ($thirdPartyServices as $service) {
+                    if (is_array($service)) {
+                        $normalized = $this->normalizedThirdPartyService(
+                            $service,
+                            $module->name(),
+                            $module->title()
+                        );
 
-            foreach ($thirdPartyServices as $service) {
-                if (is_array($service)) {
-                    $normalized = $this->normalizedThirdPartyService(
-                        $service,
-                        $module->name(),
-                        $module->title()
-                    );
-
-                    if ($normalized !== null) {
-                        $notices['third_party_services'][] = $normalized;
+                        if ($normalized !== null) {
+                            $providerNotices['third_party_services'][] = $normalized;
+                        }
                     }
                 }
+
+                foreach ($this->uniqueNonEmptyStrings($moduleNotices['security_measures'] ?? []) as $measure) {
+                    $providerNotices['security_measures'][] = $measure;
+                }
+
+                $personalData = $moduleNotices['personal_data'] ?? [];
+                if (is_array($personalData) && !array_is_list($personalData) && array_key_exists('name', $personalData)) {
+                    $personalData = [$personalData];
+                }
+
+                if (!is_array($personalData)) {
+                    $personalData = [];
+                }
+
+                foreach ($personalData as $category) {
+                    if (is_array($category)) {
+                        $normalized = $this->normalizedPersonalDataCategory(
+                            $category,
+                            $module->name(),
+                            $module->title()
+                        );
+
+                        if ($normalized !== null) {
+                            $providerNotices['personal_data'][] = $normalized;
+                        }
+                    }
+                }
+            } catch (Throwable) {
+                // Metadata and normalization belong to the optional provider boundary too.
+                continue;
             }
 
-            foreach ($this->uniqueNonEmptyStrings($moduleNotices['security_measures'] ?? []) as $measure) {
-                $notices['security_measures'][] = $measure;
+            foreach ($providerNotices as $key => $entries) {
+                $notices[$key] = [...$notices[$key], ...$entries];
             }
         }
 
         $notices['third_party_services'] = $this->uniqueThirdPartyServices($notices['third_party_services']);
         $notices['security_measures'] = $this->uniqueNonEmptyStrings($notices['security_measures']);
+        $notices['personal_data'] = $this->uniquePersonalDataCategories($notices['personal_data']);
         $this->modulePrivacyNoticesCache = $notices;
 
         return $this->modulePrivacyNoticesCache;
@@ -2163,6 +2195,91 @@ class LegalNoticeFooterModule extends AbstractModule
     private function moduleSecurityMeasures(): array
     {
         return $this->modulePrivacyNotices()['security_measures'];
+    }
+
+    /**
+     * Categories of personal data that other enabled modules store or process
+     * on this website.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function modulePersonalData(): array
+    {
+        return $this->modulePrivacyNotices()['personal_data'];
+    }
+
+    /**
+     * @param array<string,mixed> $category
+     *
+     * @return array<string,mixed>|null
+     */
+    private function normalizedPersonalDataCategory(
+        array $category,
+        string $moduleName,
+        string $moduleTitle
+    ): ?array
+    {
+        $name = is_scalar($category['name'] ?? null) ? trim((string) $category['name']) : '';
+
+        if ($name === '') {
+            return null;
+        }
+
+        $description = is_scalar($category['description'] ?? null) ? trim((string) $category['description']) : '';
+        $data = $this->uniqueNonEmptyStrings($category['data'] ?? []);
+        $special = $category['special_category'] ?? false;
+
+        return [
+            'category_id' => is_scalar($category['category_id'] ?? null) ? trim((string) $category['category_id']) : '',
+            'name' => $name,
+            'names' => [$name],
+            'special_category' => $special === true || $special === 1 || $special === '1',
+            'usages' => [[
+                'module_name' => $moduleName,
+                'module_title' => $moduleTitle,
+                'description' => $description,
+                'data' => $data,
+            ]],
+        ];
+    }
+
+    /**
+     * Consolidate personal-data categories with the same category_id.
+     * Without a category_id, only reports of the same module with the same
+     * name are merged; similar names of different modules stay separate.
+     * A category is treated as special if any report marks it as special.
+     *
+     * @param list<array<string,mixed>> $categories
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function uniquePersonalDataCategories(array $categories): array
+    {
+        $unique = [];
+        $indexByKey = [];
+
+        foreach ($categories as $category) {
+            $categoryId = mb_strtolower($category['category_id']);
+            $key = $categoryId !== ''
+                ? 'id:' . $categoryId
+                : 'module:' . $category['usages'][0]['module_name'] . ':' . mb_strtolower($category['name']);
+
+            if (!isset($indexByKey[$key])) {
+                $indexByKey[$key] = count($unique);
+                $unique[] = $category;
+                continue;
+            }
+
+            $index = $indexByKey[$key];
+            $unique[$index]['names'] = $this->uniqueNonEmptyStrings([$unique[$index]['names'], $category['names']]);
+            $unique[$index]['special_category'] = $unique[$index]['special_category'] || $category['special_category'];
+            $unique[$index]['usages'] = $this->uniqueThirdPartyServiceUsages([
+                $unique[$index]['usages'],
+                $category['usages'],
+            ]);
+        }
+
+        return $unique;
     }
 
     /**

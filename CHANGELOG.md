@@ -2,6 +2,8 @@
 
 ## Next release
 
+* Added module-reported personal data categories to the privacy policy, including local DNA data. Matching category IDs are consolidated while retaining every module’s description and data. Special categories remain visible and labelled when their dedicated subsection is disabled (#169).
+* Isolated errors in privacy-notice provider metadata and normalization so one faulty provider cannot prevent the privacy policy from rendering (#169).
 * Added compatibility with webtrees 2.2 and 2.3 (#158, #159), including container-based `UserService` resolution, the 2.3 translation stream API, and removal of the jQuery dependency from the settings page.
 * Decoupled the module from the concrete Core `PrivacyPolicy` implementation by using `AbstractModule` and module-owned privacy-policy and footer behavior (#148).
 * Removed the obsolete Google Charts privacy-service option and notice when running on webtrees 2.3; the setting remains available for webtrees 2.2 (#155).

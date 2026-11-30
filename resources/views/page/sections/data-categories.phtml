@@ -2,6 +2,29 @@
 
 use Fisharebest\Webtrees\I18N;
 use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
+
+/**
+ * @var list<array<string,mixed>> $modulePersonalData personal-data categories reported by other modules
+ */
+
+$modulePersonalData ??= [];
+
+$sensitiveDataSectionEnabled = false;
+foreach ($chapters as $subsection) {
+    if ($subsection->getKey() === 'SensitiveData' && $subsection->getLink() === $chapter->getId() && $subsection->getEnabled()) {
+        $sensitiveDataSectionEnabled = true;
+    }
+}
+
+// Special categories are shown in their own subsection; without that subsection
+// they are listed together with the other module-supplied categories, so that
+// no reported category is lost.
+$specialModulePersonalData = $sensitiveDataSectionEnabled
+    ? array_values(array_filter($modulePersonalData, static fn (array $category): bool => $category['special_category']))
+    : [];
+$otherModulePersonalData = $sensitiveDataSectionEnabled
+    ? array_values(array_filter($modulePersonalData, static fn (array $category): bool => !$category['special_category']))
+    : $modulePersonalData;
 ?>
 
     <h3 class="hh-legal-notice-section"><?= e($chapter->getHeading()) ?></h3>
@@ -17,6 +40,13 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
         <li><?= I18N::translate('Usage data (visited web pages, access times, changes made, ...)') ?></li>
         <li><?= I18N::translate('Communication data (device information, browser used, IP addresses, ...)') ?></li>
     </ul>
+
+    <?php if (count($otherModulePersonalData) > 0) : ?>
+        <p>
+            <?= I18N::translate('In addition, extension modules installed on this website store or process the following categories of personal data:') ?>
+        </p>
+        <?= view($moduleName . '::page/sections/personal-data-usages', ['categories' => $otherModulePersonalData]) ?>
+    <?php endif ?>
 
     <?php foreach ($chapters as $subsection) : ?>
         <?php if ($subsection->getLink() !== $chapter->getId() || !$subsection->getEnabled()) : ?>
@@ -56,6 +86,13 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                 <?= I18N::translate('This can include ethnic origin, physical characteristics, political opinions or affiliations, religious or philosophical beliefs, trade union or party membership, genetic data, and health data including causes of death.') ?>
                 <?= I18N::translate('Information about criminal convictions or offences may also occur in historical sources.') ?>
             </p>
+
+            <?php if (count($specialModulePersonalData) > 0) : ?>
+                <p>
+                    <?= I18N::translate('In addition, extension modules installed on this website store or process the following special categories of personal data:') ?>
+                </p>
+                <?= view($moduleName . '::page/sections/personal-data-usages', ['categories' => $specialModulePersonalData]) ?>
+            <?php endif ?>
 
             <p>
                 <?= I18N::translate('These facts are protected by graduated access rights and GEDCOM restrictions.') ?>

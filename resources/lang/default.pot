@@ -2098,3 +2098,23 @@ msgstr ""
 #: resources/views/page/sections/security-measures.phtml
 msgid "Where required by applicable law, the competent authority and the affected persons are notified."
 msgstr ""
+
+#: resources/views/page/sections/data-categories.phtml
+msgid "In addition, extension modules installed on this website store or process the following categories of personal data:"
+msgstr ""
+
+#: resources/views/page/sections/data-categories.phtml
+msgid "In addition, extension modules installed on this website store or process the following special categories of personal data:"
+msgstr ""
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "special category of personal data"
+msgstr ""
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Module:"
+msgstr ""
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Data stored or processed:"
+msgstr ""
