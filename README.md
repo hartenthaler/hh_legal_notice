@@ -25,7 +25,6 @@ This README contains the following main sections:
 
 * [Purpose](#Purpose)
 * [Scope](#Scope)
-* [What's new](#WhatsNew)
 * [Screenshots](#Screenshots)
 * [Requirements](#Requirements)
 * [Installation](#Installation)
@@ -126,41 +125,6 @@ The value `0` disables the additional age-based protection and suppresses the co
 The legal-regulations chapter can include notices about copyright, distribution of genealogical data,
 automated collection, scraping, data mining, AI-system use, technical measures against unwanted
 automated access, and copyright enforcement.
-
-<a name="WhatsNew"></a>
-## ✨ What's new in 2.2.6.11
-
-The privacy policy now includes local personal-data categories reported by other
-enabled modules, such as DNA data. Reports for the same category are consolidated
-without losing each module’s description and data kinds. Special categories are
-listed in their dedicated subsection, or remain explicitly labelled in the
-general category list if that subsection is disabled.
-
-Faulty provider metadata or errors while preparing a report no longer interrupt
-the generated privacy policy. See the
-[release notes](docs/release-notes-v2.2.6.11.md) and
-[provider contract](docs/privacy-notices-contract.md).
-
-## ✨ What's new in 2.2.6.10
-
-This release adds compatibility with webtrees 2.2 and 2.3. It also separates the module from the Core `PrivacyPolicy` implementation, so the module owns its privacy-policy and footer behavior.
-
-Further changes include:
-
-* the Google Charts privacy-service option is shown only where the corresponding webtrees Core version still uses Google Charts;
-* administrators can select the applicable legal jurisdictions independently of the physical server location;
-* privacy-notice integrations accept scalar values as well as the documented list format;
-* the privacy policy describes the current registration-agreement notice without claiming that webtrees stores a versioned acceptance record.
-
-## ✨ What's new in 2.2.6.9
-
-This release improves third-party service notices and fixes the integration with `hh-family-trees-list`:
-
-* Reports for the same external service are consolidated without losing the supplying modules, their specific uses, data categories, or differing provider details. Wikimedia, Wikidata, Wikipedia, and Wikimedia Commons share one Wikimedia Foundation entry.
-* Third-party service details now appear in the order webtrees core, map providers, external transcription providers, and additional services, followed by third-country transfers. The Gravatar entry identifies its optional use by `hh_legal_notice`.
-* The data-export and shortened version-check sections now appear directly before the hosting section.
-* The settings page now correctly detects `hh-family-trees-list` and shows its configured research purposes and corresponding family trees.
-* The German version-check information now consistently refers to the webtrees administration menu as “webtrees-Verwaltungsmenü”.
 
 ## ✨ What's still open
 

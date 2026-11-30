@@ -186,11 +186,25 @@ For `country`, prefer a country name that webtrees can translate.
 
 ## Complete example
 
+### Reporting personal data, external services and protection measures together
+
+The following example reports all three kinds of notice. It assumes that the
+reported features are enabled. If a feature is optional, include only its
+corresponding entries; disabling an external service must not suppress notices
+about personal data that the module still stores locally.
+
 ```php
 /**
  * Privacy information consumed by hh_legal_notice.
  *
  * @return array{
+ *     personal_data:list<array{
+ *         category_id?:string,
+ *         special_category?:bool,
+ *         name:string,
+ *         description:string,
+ *         data:list<string>
+ *     }>,
  *     third_party_services:list<array{
  *         service_id?:string,
  *         name:string,
@@ -206,11 +220,21 @@ For `country`, prefer a country name that webtrees can translate.
  */
 public function privacyNotices(): array
 {
-    if (!$this->externalProviderEnabled()) {
-        return [];
-    }
-
     return [
+        'personal_data' => [
+            [
+                'category_id'      => 'genetic-data',
+                'special_category' => true,
+                'name'             => I18N::translate('DNA test results'),
+                'description'      => I18N::translate(
+                    'The module stores DNA test results and DNA matches in the webtrees database.'
+                ),
+                'data'             => [
+                    I18N::translate('Testing company and type of test.'),
+                    I18N::translate('Shared DNA segments and centimorgan values of DNA matches.'),
+                ],
+            ],
+        ],
         'third_party_services' => [
             [
                 'service_id' => 'example-authority-service',
