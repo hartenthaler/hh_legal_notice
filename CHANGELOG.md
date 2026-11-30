@@ -2,9 +2,13 @@
 
 ## Next release
 
-* Added module-reported personal data categories to the privacy policy, including local DNA data. Matching category IDs are consolidated while retaining every module’s description and data. Special categories remain visible and labelled when their dedicated subsection is disabled (#169, #170).
-* Isolated errors in privacy-notice provider metadata and normalization so one faulty provider cannot prevent the privacy policy from rendering (#169, #170).
-* Corrected a Dutch source-string entry; thanks to TheDutchJewel (#167).
+* Completed the privacy-notices contract example with personal_data and clarified reporting of optional features.
+* Removed release-history sections from the README; changes remain documented in the changelog and release notes.
+
+## 2.2.6.12 - 2026-11-30
+
+* Completed the privacy-notices contract example with personal_data and clarified reporting of optional features.
+* Removed release-history sections from the README; changes remain documented in the changelog and release notes.
 
 ## 2.2.6.11 - 2026-11-30
 

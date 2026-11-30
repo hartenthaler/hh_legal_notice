@@ -113,7 +113,7 @@ class LegalNoticeFooterModule extends AbstractModule
     public const CUSTOM_AUTHOR      = 'Hermann Hartenthaler';
     public const GITHUB_USER        = 'hartenthaler';
     public const CUSTOM_WEBSITE     = 'https://github.com/' . self::GITHUB_USER . '/' . self::CUSTOM_MODULE . '/';
-    public const CUSTOM_VERSION     = '2.2.6.11';
+    public const CUSTOM_VERSION     = '2.2.6.12';
     public const CUSTOM_LAST        = 'https://raw.githubusercontent.com/' . self::GITHUB_USER . '/' .
                                             self::CUSTOM_MODULE . '/main/latest-version.txt';
     public const CUSTOM_RELEASE_DATE = '2026-11-30';

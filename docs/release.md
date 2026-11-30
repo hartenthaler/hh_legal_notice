@@ -6,7 +6,7 @@ Before publishing a new release:
 2. Update `CUSTOM_VERSION` in `LegalNoticeFooterModule.php`.
 3. Update `CUSTOM_RELEASE_DATE` in `LegalNoticeFooterModule.php`.
 4. Update `latest-version.txt`.
-5. Add a release-notes file under `docs/` and update the README version and “What’s new” section when needed.
+5. Add a release-notes file under `docs/` and update the README version. Keep release history in the changelog and release notes.
 6. Check all `.po` and `.mo` files for obvious translation or formatting errors.
 7. Run the relevant syntax and translation checks.
 8. Commit the release changes, create a PR, and merge it into `main`.
