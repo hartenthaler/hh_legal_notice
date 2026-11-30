@@ -2,17 +2,17 @@
 
 ## Next release
 
-* Added module-reported personal data categories to the privacy policy, including local DNA data. Matching category IDs are consolidated while retaining every module’s description and data. Special categories remain visible and labelled when their dedicated subsection is disabled (#169).
-* Isolated errors in privacy-notice provider metadata and normalization so one faulty provider cannot prevent the privacy policy from rendering (#169).
-* Added compatibility with webtrees 2.2 and 2.3 (#158, #159), including container-based `UserService` resolution, the 2.3 translation stream API, and removal of the jQuery dependency from the settings page.
-* Decoupled the module from the concrete Core `PrivacyPolicy` implementation by using `AbstractModule` and module-owned privacy-policy and footer behavior (#148).
-* Removed the obsolete Google Charts privacy-service option and notice when running on webtrees 2.3; the setting remains available for webtrees 2.2 (#155).
-* Added administrator-controlled selection of applicable legal jurisdictions, independent of the physical server location (#151).
-* Adopted clearer Core-compatible wording for genealogical data sources, GEDCOM exports, retention, breach notifications, and protection of minors (#152).
-* Made privacy-notice provider input tolerant of scalar values as well as the documented list format (#150).
-* Clarified in the privacy policy how the current registration agreement notice depends on the Core `SHOW_REGISTER_CAUTION` setting; the module does not claim to store an acceptance record (#143).
-* Updated Dutch translations; thanks to TheDutchJewel (#154, #157).
+* Added module-reported personal data categories to the privacy policy, including local DNA data. Matching category IDs are consolidated while retaining every module’s description and data. Special categories remain visible and labelled when their dedicated subsection is disabled (#169, #170).
+* Isolated errors in privacy-notice provider metadata and normalization so one faulty provider cannot prevent the privacy policy from rendering (#169, #170).
 * Corrected a Dutch source-string entry; thanks to TheDutchJewel (#167).
+
+## 2.2.6.11 - 2026-11-30
+
+Privacy policies now include local personal-data categories reported by enabled
+modules. Category consolidation preserves each module’s contribution and keeps
+special categories visible when the dedicated subsection is disabled (#169, #170).
+Faulty provider metadata or normalization no longer aborts notice collection.
+This version also includes a Dutch source-string correction (#167).
 
 ## 2.2.6.10 - 2026-09-26
 
