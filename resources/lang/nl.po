@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Legal Notice for webtrees 2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-27 09:45+0200\n"
-"PO-Revision-Date: 2026-09-26 15:50+0200\n"
+"PO-Revision-Date: 2026-12-01 14:56+0100\n"
 "Last-Translator: TheDutchJewel <thedutchjewel@gmail.com>\n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 "X-Generator: Poedit 3.2.2\n"
 "X-Poedit-Basepath: ../..\n"
 "X-Poedit-SourceCharset: UTF-8\n"
@@ -2902,10 +2902,6 @@ msgstr ""
 "Gegevens van gebruikersaccounts worden bewaard zolang het account actief is."
 
 #: resources/views/page/sections/data-categories.phtml
-msgid "Data about minors"
-msgstr "Gegevens van minderjarigen"
-
-#: resources/views/page/sections/data-categories.phtml
 #, php-format
 msgid ""
 "Personal data about persons below the configured age of %s year is subject "
@@ -2963,3 +2959,31 @@ msgid ""
 msgstr ""
 "Voor zover het toepasselijke recht dit vereist, worden de bevoegde "
 "autoriteit en de betrokken personen geïnformeerd."
+
+#: resources/views/page/sections/data-categories.phtml
+msgid ""
+"In addition, extension modules installed on this website store or process "
+"the following categories of personal data:"
+msgstr ""
+"Daarnaast slaan op deze website geïnstalleerde uitbreidingsmodules de "
+"volgende categorieën persoonsgegevens op of verwerken deze:"
+
+#: resources/views/page/sections/data-categories.phtml
+msgid ""
+"In addition, extension modules installed on this website store or process "
+"the following special categories of personal data:"
+msgstr ""
+"Daarnaast slaan op deze website geïnstalleerde uitbreidingsmodules de "
+"volgende bijzondere categorieën persoonsgegevens op of verwerken deze:"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "special category of personal data"
+msgstr "bijzondere categorie persoonsgegevens"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Module:"
+msgstr "Module:"
+
+#: resources/views/page/sections/personal-data-usages.phtml
+msgid "Data stored or processed:"
+msgstr "Opgeslagen of verwerkte gegevens:"
