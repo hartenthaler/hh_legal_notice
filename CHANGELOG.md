@@ -2,6 +2,7 @@
 
 ## Next release
 
+* Corrected the README legal-notice citation and link from § 4 to § 18 MStV (#174).
 * Completed the privacy-notices contract example with personal_data and clarified reporting of optional features.
 * Removed release-history sections from the README; changes remain documented in the changelog and release notes.
 

@@ -45,7 +45,7 @@ Whether a webtrees website legally requires a legal notice or privacy policy dep
 When in doubt, consult a qualified lawyer in your jurisdiction.
 
 There may be a need to present a legal notice on your website:
-* Germany: [§ 5 Digitale-Dienste-Gesetz (DDG)](https://lxgesetze.de/ddg/5) and [§ 4 Medienstaatsvertrag (MStV)](https://lxgesetze.de/mstv/4)
+* Germany: [§ 5 Digitale-Dienste-Gesetz (DDG)](https://lxgesetze.de/ddg/5) and [§ 18 Medienstaatsvertrag (MStV)](https://www.gesetze-bayern.de/Content/Document/MStV-18)
 * Austria: § 5 Abs. 1 E-Commerce-Gesetz (ECG)
 * Switzerland: Art. 3 des Bundesgesetzes gegen den unlauteren Wettbewerb (UWG)
 
