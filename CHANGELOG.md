@@ -2,6 +2,8 @@
 
 ## Next release
 
+* Refined Dutch module and control-panel terminology; thanks to TheDutchJewel (#175).
+
 * Consolidated GOV service reports under one name, retaining each module's usage and the CompGen privacy-policy link.
 * Corrected the README legal-notice citation and link from § 4 to § 18 MStV (#174).
 * Completed the privacy-notices contract example with personal_data and clarified reporting of optional features.
