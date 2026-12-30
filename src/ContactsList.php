@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace Hartenthaler\Webtrees\Module\LegalNotice;
 
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Module\ContactsFooterModule;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\User;
@@ -159,6 +160,25 @@ class ContactsList
      * @param UserService $userService
      * @param ServerRequestInterface $request
      */
+    /**
+     * The contact link of webtrees leads to a contact form or to the internal messages; both need a tree.
+     * On a page without a tree, link the e-mail address if the administrator chose "mailto" as contact method
+     * and show the name only otherwise.
+     */
+    private function administratorContactLink(UserService $userService, User $admin, ServerRequestInterface $request): string
+    {
+        if (Validator::attributes($request)->treeOptional() !== null) {
+            return $userService->contactLink($admin, $request);
+        }
+
+        // 'mailto' is MessageService::CONTACT_METHOD_MAILTO (webtrees 2.2) and ContactMethod::Mailto (2.3)
+        if ($admin->getPreference(UserInterface::PREF_CONTACT_METHOD) === 'mailto') {
+            return '<a href="mailto:' . e($admin->email()) . '" dir="auto" rel="nofollow">' . e($admin->realName()) . '</a>';
+        }
+
+        return '<span dir="auto">' . e($admin->realName()) . '</span>';
+    }
+
     private function findAdministrators(UserService $userService, ServerRequestInterface $request): void
     {
         $this->administratorsList = [];
@@ -169,7 +189,7 @@ class ContactsList
             $administrator->userId = $admin->id();
             $administrator->realName = $admin->realName();
             $administrator->email = $admin->email();
-            $administrator->contact = $userService->contactLink($admin, $request);
+            $administrator->contact = $this->administratorContactLink($userService, $admin, $request);
 
             $this->administratorsList[] = $administrator;
         }

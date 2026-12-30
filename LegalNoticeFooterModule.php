@@ -1509,28 +1509,16 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     public function getFooter(ServerRequestInterface $request): string
     {
+        // Pages without a tree (login, registration, a site with private trees only) get the footer too:
+        // the legal notice must be reachable from there as well.
         $tree = Validator::attributes($request)->treeOptional();
-        if ($tree === null) {
-            return '';
-        }
 
         $user = $request->getAttribute('user');
         assert($user instanceof UserInterface);
 
-        $title = I18N::translate('Legal Notice');
-        if ($this->isChapterEnabled('DataProtection', $request)) {
-            $title .= ' ' . I18N::translate('and Privacy Policy');
-        }
-
-        $url = route('module', [
-            'module' => $this->name(),
-            'action' => 'Page',
-            'tree'   => $tree?->name(),
-        ]);
-
         return view($this->name() . '::footer', [
-            'title'              => $title,
-            'url'                => $url,
+            'title'              => $this->pageLinkTitle($request),
+            'url'                => $this->pageUrl($tree),
             'showCopyRight'      => $this->showCopyRight(),
             'copyRightStartYear' => $this->copyRightStartYear(),
             'copyRightName'      => $this->copyRightName(),
@@ -1538,6 +1526,78 @@ class LegalNoticeFooterModule extends AbstractModule
                 $tree, $user, [], []),
             'cookiesMessage'     => I18N::translate('This website uses cookies.'),
         ]);
+    }
+
+    /**
+     * Links to the legal pages provided by this module, for other modules and external clients
+     * (see docs/legal-links-contract.md).
+     *
+     * The link is valid for the whole website: its URL has no tree and the page can be opened without signing in.
+     *
+     * @return list<array{types:list<string>,title:string,url:string}>
+     */
+    public function legalLinks(): array
+    {
+        $request = Registry::container()->get(ServerRequestInterface::class);
+        assert($request instanceof ServerRequestInterface);
+
+        $types = ['imprint'];
+        if ($this->isChapterEnabled('DataProtection', $request)) {
+            $types[] = 'privacy';
+        }
+
+        return [
+            [
+                'types' => $types,
+                'title' => $this->pageLinkTitle($request),
+                'url'   => $this->pageUrl(null),
+            ],
+        ];
+    }
+
+    /**
+     * Text of the link to the page - the same in the footer and in legalLinks().
+     */
+    private function pageLinkTitle(ServerRequestInterface $request): string
+    {
+        $title = I18N::translate('Legal Notice');
+        if ($this->isChapterEnabled('DataProtection', $request)) {
+            $title .= ' ' . I18N::translate('and Privacy Policy');
+        }
+
+        return $title;
+    }
+
+    /**
+     * Address of the page - with the tree of the current page, or for the whole website without one.
+     */
+    private function pageUrl(?Tree $tree): string
+    {
+        $parameters = ['module' => $this->name(), 'action' => 'Page'];
+        if ($tree instanceof Tree) {
+            $parameters['tree'] = $tree->name();
+        }
+
+        return route('module', $parameters);
+    }
+
+    /**
+     * Enabled modules of one kind: those available to this user in this tree or, on a page without a tree,
+     * all of them - so that the privacy policy for the whole website stays complete.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $interface
+     *
+     * @return Collection<int,T>
+     */
+    private function modulesByComponent(string $interface, ?Tree $tree, UserInterface $user): Collection
+    {
+        if ($tree instanceof Tree) {
+            return $this->moduleService->findByComponent($interface, $tree, $user);
+        }
+
+        return $this->moduleService->findByInterface($interface);
     }
 
     /**
@@ -1673,21 +1733,20 @@ class LegalNoticeFooterModule extends AbstractModule
      *
      * @return Collection<int,ModuleAnalyticsInterface>
      */
-    protected function analyticsModules(Tree $tree, UserInterface $user): Collection
+    protected function analyticsModules(?Tree $tree, UserInterface $user): Collection
     {
-        return $this->moduleService
-            ->findByComponent(ModuleAnalyticsInterface::class, $tree, $user)
+        return $this->modulesByComponent(ModuleAnalyticsInterface::class, $tree, $user)
             ->filter(static fn (ModuleAnalyticsInterface $module): bool => $module->isTracker());
     }
 
     /**
      * @return list<array{name:string,url:string,country:string,tracker:bool,type?:string,thirdCountryTransfer:bool}>
      */
-    private function trackingServices(Tree $tree, UserInterface $user): array
+    private function trackingServices(?Tree $tree, UserInterface $user): array
     {
         $services = [];
 
-        foreach ($this->moduleService->findByComponent(ModuleAnalyticsInterface::class, $tree, $user) as $module) {
+        foreach ($this->modulesByComponent(ModuleAnalyticsInterface::class, $tree, $user) as $module) {
             $services[] = self::TRACKING_SERVICES_BY_MODULE[$module->name()] ?? [
                 'name' => $module->title(),
                 'url' => method_exists($module, 'externalUrl') ? $module->externalUrl() : '',
@@ -1704,7 +1763,7 @@ class LegalNoticeFooterModule extends AbstractModule
     /**
      * @return list<array<string,mixed>>
      */
-    private function thirdPartyServices(Tree $tree, UserInterface $user): array
+    private function thirdPartyServices(?Tree $tree, UserInterface $user): array
     {
         $services = [
             self::WEBTREES_VERSION_CHECK_SERVICE,
@@ -1735,11 +1794,11 @@ class LegalNoticeFooterModule extends AbstractModule
     /**
      * @return list<array<string,mixed>>
      */
-    private function mapThirdPartyServices(Tree $tree, UserInterface $user): array
+    private function mapThirdPartyServices(?Tree $tree, UserInterface $user): array
     {
         $services = [];
 
-        foreach ($this->moduleService->findByComponent(ModuleMapProviderInterface::class, $tree, $user) as $module) {
+        foreach ($this->modulesByComponent(ModuleMapProviderInterface::class, $tree, $user) as $module) {
             $service = $this->mapThirdPartyService($module->name(), $module->title());
 
             if ($service !== null) {
@@ -1747,7 +1806,7 @@ class LegalNoticeFooterModule extends AbstractModule
             }
         }
 
-        foreach ($this->moduleService->findByComponent(ModuleMapLinkInterface::class, $tree, $user) as $module) {
+        foreach ($this->modulesByComponent(ModuleMapLinkInterface::class, $tree, $user) as $module) {
             $service = $this->mapThirdPartyService($module->name(), $module->title());
 
             if ($service !== null) {
