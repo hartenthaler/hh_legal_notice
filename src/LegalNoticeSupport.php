@@ -115,14 +115,14 @@ class LegalNoticeSupport
      * Use it if there is a webtrees analytics modules activated or
      * if there is an additional tracking service configured in this module.
      *
-     * @param Tree          $tree
+     * @param Tree|null     $tree
      * @param UserInterface $user
      * @param array         $trackingServices
      * @param array         $cookiesServices
      *
      * @return bool
      */
-    public static function useBuildInCookiesWarning(Tree $tree, UserInterface $user, array $trackingServices, array $cookiesServices): bool
+    public static function useBuildInCookiesWarning(?Tree $tree, UserInterface $user, array $trackingServices, array $cookiesServices): bool
     {
         return false;
     }

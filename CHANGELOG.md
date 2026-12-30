@@ -2,6 +2,10 @@
 
 ## Next release
 
+* Added a public `legalLinks()` method that reports type, translated title and URL of the legal notice and privacy-policy page to other modules and external clients; the contract is documented in `docs/legal-links-contract.md` (#177).
+* The page can be opened without a tree in its URL; it then lists the analytics modules, map providers and map links enabled on the website (#177).
+* The footer link is also shown on pages without a tree, for example the login page of a website with private trees only (#177).
+
 * Refined Dutch module and control-panel terminology; thanks to TheDutchJewel (#175).
 
 * Consolidated GOV service reports under one name, retaining each module's usage and the CompGen privacy-policy link.
