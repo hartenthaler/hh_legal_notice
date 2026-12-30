@@ -155,12 +155,6 @@ class ContactsList
     }
 
     /**
-     * Create a list of administrators of this site.
-     *
-     * @param UserService $userService
-     * @param ServerRequestInterface $request
-     */
-    /**
      * The contact link of webtrees leads to a contact form or to the internal messages; both need a tree.
      * On a page without a tree, link the e-mail address if the administrator chose "mailto" as contact method
      * and show the name only otherwise.
@@ -179,6 +173,12 @@ class ContactsList
         return '<span dir="auto">' . e($admin->realName()) . '</span>';
     }
 
+    /**
+     * Create a list of administrators of this site.
+     *
+     * @param UserService $userService
+     * @param ServerRequestInterface $request
+     */
     private function findAdministrators(UserService $userService, ServerRequestInterface $request): void
     {
         $this->administratorsList = [];
