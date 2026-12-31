@@ -1445,11 +1445,6 @@ msgstr ""
 msgid "Map service providers"
 msgstr ""
 
-#: resources/views/page/sections/third-party-services.phtml:71
-#, php-format
-msgid "This website may embed maps from %s. The map content is loaded from servers of this provider, and the provider may process data such as IP addresses, displayed location data, and selected map settings to provide and cache the map functions."
-msgstr ""
-
 #: resources/views/page/sections/third-party-services.phtml:74 resources/views/page/sections/third-party-services.phtml:113
 msgid "Data that may be processed by this service:"
 msgstr ""
@@ -2129,4 +2124,12 @@ msgstr ""
 
 #: resources/views/settings.phtml
 msgid "The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Your browser loads the maps directly from the servers of the map provider. In doing so, it transmits your IP address and the map section displayed."
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "This happens only when you open a page containing a map, and only to the provider of the map that is currently selected."
 msgstr ""

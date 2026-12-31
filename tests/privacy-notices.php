@@ -228,10 +228,10 @@ $maps = static function (array $modules, string $additional = '') use ($named): 
 
     return [$services, $call('incompleteMapServiceNames')];
 };
-$renderServices = static fn (array $services): string => view('privacy-test::page/sections/third-party-services', [
+$renderServices = static fn (array $services, bool $embedsMaps = true): string => view('privacy-test::page/sections/third-party-services', [
     'thirdPartyServices' => $services, 'trackingServices' => [], 'chapters' => [],
     'chapter' => new Chapter('ThirdPartyServices', 12, 'Third-party services', 2, 1, true, false, []),
-    'moduleName' => 'privacy-test', 'useEuPrivacyLaw' => true,
+    'moduleName' => 'privacy-test', 'useEuPrivacyLaw' => true, 'embedsMaps' => $embedsMaps,
 ]);
 
 $osm = $named(new Fisharebest\Webtrees\Module\OpenStreetMap(), 'openstreetmap');
@@ -243,7 +243,9 @@ $check(array_column($services, 'thirdCountryTransfer') === [true, false, false],
 $check($incomplete === [], 'Known map modules are complete');
 $osmHtml = $renderServices($services);
 $check(str_contains($osmHtml, 'Operator: FOSSGIS e.V.') && str_contains($osmHtml, 'tile.openstreetmap.fr'), 'Render operator and server');
+$check(substr_count($osmHtml, 'only when you open a page containing a map') === 1, 'Explain the transfer once for all map providers');
 [$services] = $maps([$osmLink]);
+$check(!str_contains($renderServices($services, false), 'Your browser loads the maps'), 'Do not claim embedded maps if there are only map links');
 $check(count($services) === 1 && $services[0]['hosts'] === [], 'A map link does not contact tile servers');
 
 // Without an API key, the core module throws an exception.
