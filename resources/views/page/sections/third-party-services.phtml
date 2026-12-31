@@ -183,6 +183,44 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                 </ul>
             <?php endif ?>
 
+            <?php $placeSearchProviders = array_filter($thirdPartyServices, static fn (array $service): bool => ($service['group'] ?? '') === 'place-search') ?>
+            <?php if (count($placeSearchProviders) > 0) : ?>
+                <h5><?= I18N::translate('Place search') ?></h5>
+
+                <p>
+                    <?= I18N::translate('When place names are edited, this website may query external gazetteers. In doing so, the web server transmits the search text entered to the provider.') ?>
+                    <?= I18N::translate('Your IP address is not transmitted.') ?>
+                </p>
+
+                <ul>
+                    <?php foreach ($placeSearchProviders as $service) : ?>
+                        <li>
+                            <strong><?= e($service['name']) ?></strong>
+                            <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
+                            <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
+                                <br>
+                                <?= I18N::translate('Data that may be processed by this service:') ?>
+                                <ul>
+                                    <?php foreach ($service['data'] as $dataCategory) : ?>
+                                        <?php $dataCategoryLabel = match ($dataCategory) {
+                                            'IP address of the web server' => I18N::translate('IP address of the web server'),
+                                            'Search text entered for a place' => I18N::translate('Search text entered for a place'),
+                                            'Access identifier of this website' => I18N::translate('Access identifier of this website'),
+                                            default => I18N::translate($dataCategory),
+                                        } ?>
+                                        <li><?= e($dataCategoryLabel) ?></li>
+                                    <?php endforeach ?>
+                                </ul>
+                            <?php endif ?>
+                            <?php foreach (($service['privacy_urls'] ?? []) as $privacyUrl) : ?>
+                                <br><?= I18N::translate('Privacy notice:') ?>
+                                <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
+                            <?php endforeach ?>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+
             <?php $transcriptionProviders = array_filter($thirdPartyServices, static fn (array $service): bool => ($service['group'] ?? '') === 'transcription') ?>
             <?php if (count($transcriptionProviders) > 0) : ?>
                 <h5><?= I18N::translate('External transcription providers') ?></h5>
@@ -211,7 +249,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                 </ul>
             <?php endif ?>
 
-            <?php $otherThirdPartyServicesWithData = array_filter($thirdPartyServicesWithData, static fn (array $service): bool => !in_array(($service['name'] ?? ''), $webtreesCoreServiceNames, true) && !in_array(($service['group'] ?? ''), ['map', 'transcription'], true)) ?>
+            <?php $otherThirdPartyServicesWithData = array_filter($thirdPartyServicesWithData, static fn (array $service): bool => !in_array(($service['name'] ?? ''), $webtreesCoreServiceNames, true) && !in_array(($service['group'] ?? ''), ['map', 'place-search', 'transcription'], true)) ?>
             <?php if (count($otherThirdPartyServicesWithData) > 0) : ?>
                 <h5><?= I18N::translate('Additional third-party service details') ?></h5>
 

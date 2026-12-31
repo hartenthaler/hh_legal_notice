@@ -3326,8 +3326,8 @@ msgid "Server:"
 msgstr "Server:"
 
 #: resources/views/settings.phtml
-msgid "The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
-msgstr "Der Anbieter der folgenden Kartenmodule ist nicht bekannt; die Datenschutzerklärung führt sie daher ohne URL und Land auf. Um die Angaben zu ergänzen, fügen Sie oben eine Zeile hinzu, die den Titel des Moduls als Namen verwendet:"
+msgid "The provider of the following modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
+msgstr "Der Anbieter der folgenden Module ist nicht bekannt; die Datenschutzerklärung führt sie daher ohne URL und Land auf. Um die Angaben zu ergänzen, fügen Sie oben eine Zeile hinzu, die den Titel des Moduls als Namen verwendet:"
 
 #: resources/views/page/sections/third-party-services.phtml
 msgid "Your browser loads the maps directly from the servers of the map provider. In doing so, it transmits your IP address and the map section displayed."
@@ -3358,3 +3358,23 @@ msgstr "Diese Website enthält Links zu Karten von %s. Erst wenn Sie einen solch
 #: resources/views/page/sections/third-party-services.phtml
 msgid "Coordinates of the selected place"
 msgstr "Koordinaten des ausgewählten Ortes"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Place search"
+msgstr "Ortssuche"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "When place names are edited, this website may query external gazetteers. In doing so, the web server transmits the search text entered to the provider."
+msgstr "Beim Bearbeiten von Ortsangaben kann diese Website externe Ortsverzeichnisse abfragen. Dabei überträgt der Webserver den eingegebenen Suchtext an den Anbieter."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Your IP address is not transmitted."
+msgstr "Ihre IP-Adresse wird nicht übermittelt."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Search text entered for a place"
+msgstr "Eingegebener Suchtext für einen Ort"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Access identifier of this website"
+msgstr "Zugangskennung dieser Website"

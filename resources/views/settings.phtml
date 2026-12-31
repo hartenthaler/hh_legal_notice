@@ -72,7 +72,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\LegalNoticeSupport;
  * @var string                  $hostingEndDate         hosting Auftragsverarbeitung agreement last date
  * @var string                  $showGoogleCharts       option whether Google Charts should be mentioned as third-party service
  * @var string                  $additionalThirdPartyServices additional third-party services, one service per line
- * @var list<string>            $incompleteMapServices titles of enabled map modules whose provider is unknown
+ * @var list<string>            $incompleteServices titles of enabled map and place-search modules whose provider is unknown
  */
 ?>
 
@@ -881,12 +881,12 @@ use Hartenthaler\Webtrees\Module\LegalNotice\LegalNoticeSupport;
                     <p class="small text-muted">
                         <?= I18N::translate('Enter one service per line using the format “Name | URL | Country”. The country is optional, but should be provided when known. Example: %s', 'Usercentrics | https://usercentrics.com/ | Germany') ?>
                     </p>
-                    <?php if ($incompleteMapServices !== []) : ?>
+                    <?php if ($incompleteServices !== []) : ?>
                         <div class="alert alert-warning" role="alert">
-                            <?= I18N::translate('The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:') ?>
+                            <?= I18N::translate('The provider of the following modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:') ?>
                             <ul class="mb-0">
-                                <?php foreach ($incompleteMapServices as $incompleteMapService) : ?>
-                                    <li><?= e($incompleteMapService) ?></li>
+                                <?php foreach ($incompleteServices as $incompleteService) : ?>
+                                    <li><?= e($incompleteService) ?></li>
                                 <?php endforeach ?>
                             </ul>
                         </div>

@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AbstractModule;
+use Fisharebest\Webtrees\Module\ModuleMapAutocompleteInterface;
 use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
 use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
 use Fisharebest\Webtrees\Registry;
@@ -209,7 +210,7 @@ $named = static function (AbstractModule $module, string $name): AbstractModule 
 
     return $module;
 };
-$maps = static function (array $modules, string $additional = '') use ($named): array {
+$maps = static function (array $modules, string $additional = '', string $group = 'map') use ($named): array {
     Registry::cache(new Fisharebest\Webtrees\Factories\CacheFactory());
     $collection = (new ReflectionMethod(ModuleService::class, 'all'))->getReturnType()->getName();
     Registry::cache()->array()->remember('all-modules', static fn () => new $collection($modules));
@@ -223,10 +224,10 @@ $maps = static function (array $modules, string $additional = '') use ($named): 
     $call = static fn (string $method, mixed ...$arguments): mixed => (new ReflectionMethod(LegalNoticeFooterModule::class, $method))->invoke($module, ...$arguments);
     $services = array_values(array_filter(
         $call('thirdPartyServices', null, new Fisharebest\Webtrees\GuestUser()),
-        static fn (array $service): bool => ($service['group'] ?? '') === 'map'
+        static fn (array $service): bool => ($service['group'] ?? '') === $group
     ));
 
-    return [$services, $call('incompleteMapServiceNames')];
+    return [$services, $call('incompleteServiceNames')];
 };
 $renderServices = static fn (array $services, bool $embedsMaps = true): string => view('privacy-test::page/sections/third-party-services', [
     'thirdPartyServices' => $services, 'trackingServices' => [], 'chapters' => [],
@@ -282,6 +283,25 @@ $unknownHtml = $renderServices($services);
 $check(substr_count($unknownHtml, 'not specified') === 6 && !str_contains($unknownHtml, 'href=""'), 'Render missing URL and country without an empty link');
 [$services, $incomplete] = $maps([$map], 'regional MAP | https://example.org/ | Norway');
 $check(count($services) === 1 && $services[0]['urls'] === ['https://example.org/'] && $services[0]['countries'] === ['Norway'] && $incomplete === [], 'Complete an unknown provider from the settings');
+class PrivacyTestPlaceSearch extends PrivacyTestProvider implements ModuleMapAutocompleteInterface
+{
+    public function searchPlaceNames(string $place): array
+    {
+        throw new RuntimeException('Must not be called');
+    }
+}
+$gazetteers = [
+    $named(new Fisharebest\Webtrees\Module\GeonamesAutocomplete(), 'geonames'),
+    $named(new Fisharebest\Webtrees\Module\OpenRouteServiceAutocomplete(), 'openrouteservice'),
+    $named(new PrivacyTestPlaceSearch(null), 'Other gazetteer'),
+];
+[$services, $incomplete] = $maps($gazetteers, '', 'place-search');
+$check(array_column($services, 'operators') === [['Unxos GmbH'], ['HeiGIT gGmbH'], []] && $incomplete === ['Other gazetteer'], 'List known and unknown place-search modules');
+$check(array_column($services, 'thirdCountryTransfer') === [true, false, false], 'Only GeoNames is a third-country recipient');
+$placeHtml = $renderServices($services, false);
+$check(substr_count($placeHtml, 'Your IP address is not transmitted.') === 1 && substr_count($placeHtml, '<li>IP address of the web server</li>') === 3 && !str_contains($placeHtml, 'IP address of the visitor'), 'Explain that the web server sends the query');
+$check(!str_contains($osmHtml, 'Place search'), 'Omit the group without a place-search module');
+
 $reporting = $named(new PrivacyTestMap(['third_party_services' => [
     'name' => 'Reported', 'url' => 'https://reported.example/', 'group' => 'map', 'operator' => 'Example e.V.', 'host' => ['a.example', 'b.example'],
 ]]), 'Reporting map');

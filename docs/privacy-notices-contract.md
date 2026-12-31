@@ -62,7 +62,7 @@ supplying module:
 | `privacy_url` | no | string | URL of the provider's privacy information. |
 | `description` | no | string | Plain-text explanation of when and why the module uses the service. |
 | `data` | no | list of strings | Plain-text categories of data transmitted or processed. |
-| `group` | no | string | Presentation hint. Currently `map` and `transcription` receive specialized presentation; omit it for a general service. |
+| `group` | no | string | Presentation hint. Currently `map`, `place-search` (queries sent by the web server), and `transcription` receive specialized presentation; omit it for a general service. |
 
 `name` and `url` must both contain non-whitespace text. Otherwise
 `hh_legal_notice` ignores the complete service entry. Empty optional strings and
@@ -95,9 +95,10 @@ Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
 (Wikidata and Wikipedia)`. They use the single privacy notice
 `https://foundation.wikimedia.org/wiki/Policy:Privacy_policy`.
 
-Enabled map modules (`ModuleMapProviderInterface`, `ModuleMapLinkInterface`) that
+Enabled map and place-search modules (`ModuleMapProviderInterface`,
+`ModuleMapLinkInterface`, `ModuleMapAutocompleteInterface`) that
 `hh_legal_notice` does not know are listed by their title, with the hosts of
-their tile layers but without URL and country. A map module that reports at least
+their tile layers but without URL and country. Such a module that reports at least
 one third-party service through `privacyNotices()` is represented by its own
 report instead.
 
