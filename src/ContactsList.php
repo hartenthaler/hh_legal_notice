@@ -165,7 +165,7 @@ class ContactsList
             return $userService->contactLink($admin, $request);
         }
 
-        // 'mailto' is MessageService::CONTACT_METHOD_MAILTO (webtrees 2.2) and ContactMethod::Mailto (2.3)
+        // 'mailto' is MessageService::CONTACT_METHOD_MAILTO in webtrees 2.2; webtrees 2.3 removed this contact method
         if ($admin->getPreference(UserInterface::PREF_CONTACT_METHOD) === 'mailto') {
             return '<a href="mailto:' . e($admin->email()) . '" dir="auto" rel="nofollow">' . e($admin->realName()) . '</a>';
         }
