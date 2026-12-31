@@ -1,6 +1,6 @@
 # Change Log
 
-## Next release
+## 2.2.8.1 - 2026-12-31
 
 Third-party services in the privacy policy:
 

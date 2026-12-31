@@ -10,5 +10,5 @@ Before publishing a new release:
 6. Check all `.po` and `.mo` files for obvious translation or formatting errors.
 7. Run the relevant syntax and translation checks.
 8. Commit the release changes, create a PR, and merge it into `main`.
-9. Run `New-WebtreesModuleRelease.ps1` against the clean merged checkout. Publish both the ZIP archive and its `.sha256` checksum as release assets so GitHub can count downloads.
+9. Run `New-WebtreesModuleRelease.ps1` against the clean merged checkout. The ZIP archive leaves out the screenshots in `docs/img`. Publish both the ZIP archive and its `.sha256` checksum as release assets so GitHub can count downloads.
 10. Verify the published tag, release notes, assets, and `latest-version.txt` after publishing.
