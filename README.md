@@ -140,22 +140,22 @@ The screenshots show sample views of the Legal Notice and Privacy Policy pages.
 Both the configuration menu and the generated page content depend on the module settings and on the options selected in webtrees.
 
 Screenshot of Legal Notice footer
-<p align="center"><img src="docs/img/legal_notice_footer_english.jpg" alt="Screenshot of Legal Notice footer in English" align="center" width="60%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_footer_english.jpg" alt="Screenshot of Legal Notice footer in English" align="center" width="60%"></p>
 
 Screenshot of Legal Notice page
-<p align="center"><img src="docs/img/legal_notice_legal_notice_english.jpg" alt="Screenshot of Legal Notice page in English" align="center" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_legal_notice_english.jpg" alt="Screenshot of Legal Notice page in English" align="center" width="80%"></p>
 
 Screenshot of Privacy Policy page
-<p align="center"><img src="docs/img/legal_notice_legal_data_protection_english.jpg" alt="Screenshot of Privacy Policy page in English" align="center" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_legal_data_protection_english.jpg" alt="Screenshot of Privacy Policy page in English" align="center" width="80%"></p>
 
 Screenshot of Legal Regulations page
-<p align="center"><img src="docs/img/legal_notice_legal_regulations_english.jpg" alt="Screenshot of Legal Regulations page in English" align="center" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_legal_regulations_english.jpg" alt="Screenshot of Legal Regulations page in English" align="center" width="80%"></p>
 
 Screenshot of control panel sections
-<p align="center"><img src="docs/img/legal_notice_control_panel_sections_english.jpg" alt="Screenshot of control panel sections in English" align="center" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_control_panel_sections_english.jpg" alt="Screenshot of control panel sections in English" align="center" width="80%"></p>
 
 Screenshot of control panel details
-<p align="center"><img src="docs/img/legal_notice_control_panel_details_english.jpg" alt="Screenshot of control panel details in English" align="center" width="80%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/hartenthaler/hh_legal_notice/main/docs/img/legal_notice_control_panel_details_english.jpg" alt="Screenshot of control panel details in English" align="center" width="80%"></p>
 
 <a name="Requirements"></a>
 ## 📌 Requirements

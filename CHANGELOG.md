@@ -1,5 +1,9 @@
 # Change Log
 
+## Next release
+
+* Reduced the size of the release package from 13 MB to less than 1 MB; the README loads its screenshots from GitHub.
+
 ## 2.2.6.13 - 2026-12-31
 
 * Added a public `legalLinks()` method that reports type, translated title and URL of the legal notice and privacy-policy page to other modules and external clients; the contract is documented in `docs/legal-links-contract.md` (#177).
