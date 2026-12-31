@@ -237,6 +237,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'url' => 'https://www.openstreetmap.fr/',
         'operator' => 'OpenStreetMap France',
         'country' => 'France',
+        'info_url' => 'https://www.openstreetmap.fr/mentions-legales/',
         'group' => 'map',
         'data' => [
             'IP address of the visitor',
@@ -367,6 +368,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'operator' => 'Unxos GmbH',
             'host' => 'secure.geonames.org',
             'country' => 'Switzerland',
+            'info_url' => 'https://www.geonames.org/export#terms',
             'group' => 'place-search',
             'data' => self::PLACE_SEARCH_DATA,
         ],
@@ -2200,6 +2202,11 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] ?? [],
             (string) ($service['privacy_url'] ?? ''),
         ]);
+        // Legal notice or terms of a provider that has no privacy notice.
+        $service['info_urls'] = $this->uniqueNonEmptyStrings([
+            $service['info_urls'] ?? [],
+            (string) ($service['info_url'] ?? ''),
+        ]);
         $service['operators'] = $this->uniqueNonEmptyStrings([
             $service['operators'] ?? [],
             $service['operator'] ?? '',
@@ -2243,7 +2250,7 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     private function mergeThirdPartyService(array $left, array $right): array
     {
-        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'descriptions', 'data', 'map_usages'] as $field) {
+        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'info_urls', 'descriptions', 'data', 'map_usages'] as $field) {
             $left[$field] = $this->uniqueNonEmptyStrings([
                 $left[$field] ?? [],
                 $right[$field] ?? [],
