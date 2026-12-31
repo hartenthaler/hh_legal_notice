@@ -3,14 +3,17 @@
 /**
  * Run against a separate webtrees checkout with its Composer dependencies:
  * php tests/privacy-notices.php /path/to/webtrees
- * Uses in-memory module fixtures; no installed database is accessed.
+ * Uses in-memory module fixtures and an in-memory SQLite database; no installed database is accessed.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AbstractModule;
+use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
+use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\View;
@@ -174,6 +177,99 @@ $govHtml = view('privacy-test::page/sections/third-party-services', [
 ]);
 $check(!str_contains($govHtml, 'GOV (genealogy.net)') && !str_contains($govHtml, 'genealogy.net/impressum'), 'Render only the canonical GOV name and privacy link');
 $check(str_contains($govHtml, 'External place lookup') && str_contains($govHtml, 'Chart hierarchy lookup') && str_contains($govHtml, 'Legacy usage'), 'Render all merged module usage descriptions');
+
+// Map providers: real core modules and unknown custom modules.
+class PrivacyTestMap extends PrivacyTestProvider implements ModuleMapProviderInterface
+{
+    public mixed $layers = [];
+
+    public function leafletJsTileLayers(): array
+    {
+        return $this->layers instanceof Throwable ? throw $this->layers : $this->layers;
+    }
+}
+class PrivacyTestMapLink extends PrivacyTestProvider implements ModuleMapLinkInterface
+{
+    public function mapLink(Fisharebest\Webtrees\Fact $fact): string
+    {
+        return '';
+    }
+}
+$db = new DB();
+$db->addConnection(['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']);
+$db->setAsGlobal();
+DB::connection()->getSchemaBuilder()->create('module_setting', static function ($table): void {
+    $table->string('module_name');
+    $table->string('setting_name');
+    $table->text('setting_value');
+});
+$named = static function (AbstractModule $module, string $name): AbstractModule {
+    $module->setName($name);
+    $module->setEnabled(true);
+
+    return $module;
+};
+$maps = static function (array $modules, string $additional = '') use ($named): array {
+    Registry::cache(new Fisharebest\Webtrees\Factories\CacheFactory());
+    $collection = (new ReflectionMethod(ModuleService::class, 'all'))->getReturnType()->getName();
+    Registry::cache()->array()->remember('all-modules', static fn () => new $collection($modules));
+    $module = (new ReflectionClass(LegalNoticeFooterModule::class))->newInstanceWithoutConstructor();
+    $module->setName('_hh_legal_notice_');
+    DB::table('module_setting')->delete();
+    foreach (['additionalThirdPartyServices' => $additional, 'legalJurisdictionMode' => 'manual', 'legalJurisdictions' => 'eu-eea'] as $name => $value) {
+        DB::table('module_setting')->insert(['module_name' => $module->name(), 'setting_name' => $name, 'setting_value' => $value]);
+    }
+    (new ReflectionProperty(LegalNoticeFooterModule::class, 'moduleService'))->setValue($module, new ModuleService());
+    $call = static fn (string $method, mixed ...$arguments): mixed => (new ReflectionMethod(LegalNoticeFooterModule::class, $method))->invoke($module, ...$arguments);
+    $services = array_values(array_filter(
+        $call('thirdPartyServices', null, new Fisharebest\Webtrees\GuestUser()),
+        static fn (array $service): bool => ($service['group'] ?? '') === 'map'
+    ));
+
+    return [$services, $call('incompleteMapServiceNames')];
+};
+$renderServices = static fn (array $services): string => view('privacy-test::page/sections/third-party-services', [
+    'thirdPartyServices' => $services, 'trackingServices' => [], 'chapters' => [],
+    'chapter' => new Chapter('ThirdPartyServices', 12, 'Third-party services', 2, 1, true, false, []),
+    'moduleName' => 'privacy-test', 'useEuPrivacyLaw' => true,
+]);
+
+$osm = $named(new Fisharebest\Webtrees\Module\OpenStreetMap(), 'openstreetmap');
+$osmLink = $named(new Fisharebest\Webtrees\Module\MapLinkOpenStreetMap(), 'map-link-openstreetmap');
+[$services, $incomplete] = $maps([$osm, $osmLink]);
+$check(array_column($services, 'operators') === [['OpenStreetMap Foundation'], ['FOSSGIS e.V.'], ['OpenStreetMap France']], 'List the three OpenStreetMap operators once each');
+$check(array_map(static fn (array $service): int => count($service['hosts']), $services) === [1, 1, 1] && str_ends_with($services[1]['hosts'][0], 'tile.openstreetmap.de'), 'Assign each tile server to its operator');
+$check(array_column($services, 'thirdCountryTransfer') === [true, false, false], 'Only the OpenStreetMap Foundation is a third-country recipient');
+$check($incomplete === [], 'Known map modules are complete');
+$osmHtml = $renderServices($services);
+$check(str_contains($osmHtml, 'Operator: FOSSGIS e.V.') && str_contains($osmHtml, 'tile.openstreetmap.fr'), 'Render operator and server');
+[$services] = $maps([$osmLink]);
+$check(count($services) === 1 && $services[0]['hosts'] === [], 'A map link does not contact tile servers');
+
+// Without an API key, the core module throws an exception.
+$google = $named(new Fisharebest\Webtrees\Module\GoogleMaps(), 'google-maps');
+[$services] = $maps([$google]);
+$check(count($services) === 1 && $services[0]['hosts'] === [], 'Keep a known provider that cannot supply its tile layers');
+
+$map = $named(new PrivacyTestMap([]), 'Regional map');
+$map->layers = [(object) ['url' => 'https://{s}.tiles.example.org/{z}/{x}/{y}.png'], ['url' => '/local/{z}/{x}/{y}.png'], (object) []];
+$link = $named(new PrivacyTestMapLink(null), 'Regional link');
+$broken = $named(new PrivacyTestMap(new Error('Broken')), 'Broken map');
+$broken->throwTitle = true;
+$broken->layers = new Error('Broken layers');
+[$services, $incomplete] = $maps([$map, $link, $broken]);
+$check($incomplete === ['Regional map', 'Broken map', 'Regional link'] && count($services) === 3, 'List unknown map modules by title and survive broken modules');
+$check($services[0]['hosts'] === ['*.tiles.example.org'] && $services[0]['thirdCountryTransfer'] === false, 'Read the tile servers of unknown providers without assuming a country');
+$unknownHtml = $renderServices($services);
+$check(substr_count($unknownHtml, 'not specified') === 6 && !str_contains($unknownHtml, 'href=""'), 'Render missing URL and country without an empty link');
+[$services, $incomplete] = $maps([$map], 'regional MAP | https://example.org/ | Norway');
+$check(count($services) === 1 && $services[0]['urls'] === ['https://example.org/'] && $services[0]['countries'] === ['Norway'] && $incomplete === [], 'Complete an unknown provider from the settings');
+$reporting = $named(new PrivacyTestMap(['third_party_services' => [
+    'name' => 'Reported', 'url' => 'https://reported.example/', 'group' => 'map', 'operator' => 'Example e.V.', 'host' => ['a.example', 'b.example'],
+]]), 'Reporting map');
+[$services, $incomplete] = $maps([$reporting]);
+$check(count($services) === 1 && $services[0]['name'] === 'Reported' && $incomplete === [], 'Do not repeat modules that report their service');
+$check($services[0]['operators'] === ['Example e.V.'] && $services[0]['hosts'] === ['a.example', 'b.example'], 'Accept operator and host reported by other modules');
 
 $chapter = new Chapter('DataCategories', 10, 'Data categories', 2, 1, true, false, []);
 $render = static function (bool $specialEnabled) use ($categories, $chapter): string {

@@ -3329,3 +3329,15 @@ msgstr "Modul:"
 #: resources/views/page/sections/personal-data-usages.phtml
 msgid "Data stored or processed:"
 msgstr "Gespeicherte oder verarbeitete Daten:"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Operator:"
+msgstr "Betreiber:"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Server:"
+msgstr "Server:"
+
+#: resources/views/settings.phtml
+msgid "The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
+msgstr "Der Anbieter der folgenden Kartenmodule ist nicht bekannt; die Datenschutzerklärung führt sie daher ohne URL und Land auf. Um die Angaben zu ergänzen, fügen Sie oben eine Zeile hinzu, die den Titel des Moduls als Namen verwendet:"
