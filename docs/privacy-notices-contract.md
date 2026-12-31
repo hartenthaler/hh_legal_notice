@@ -173,9 +173,11 @@ responsible for reporting it accurately.
   omit it.
 - Describe server-side and browser-side transfers accurately. In particular,
   do not claim that a visitor IP address is transferred when only the web
-  server contacts the provider.
+  server contacts the provider. State whose IP address is transferred, for
+  example "IP address of the visitor" if the browser contacts the service and
+  "IP address of the web server" if webtrees contacts it.
 - List concrete categories such as identifiers, search parameters, uploaded
-  media, IP addresses, or technical request metadata.
+  media, or technical request metadata.
 - Do not include credentials, secrets, personal values, or live request data.
 - Return plain text, not HTML. `hh_legal_notice` escapes supplied text for
   output.
@@ -263,7 +265,7 @@ public function privacyNotices(): array
                 ),
                 'data'        => [
                     I18N::translate('Public record identifier.'),
-                    I18N::translate('The server IP address and technical request metadata.'),
+                    I18N::translate('IP address of the web server and technical request metadata.'),
                 ],
             ],
         ],

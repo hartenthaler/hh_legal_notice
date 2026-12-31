@@ -146,7 +146,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'country' => 'United States',
         'privacy_url' => 'https://developers.google.com/chart/interactive/docs/security_privacy',
         'data' => [
-            'IP addresses',
+            'IP address of the visitor',
             'Browser request metadata',
             'Chart data shown on statistics pages',
         ],
@@ -158,7 +158,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'country' => 'United States',
         'privacy_url' => 'https://automattic.com/privacy/',
         'data' => [
-            'IP addresses',
+            'IP address of the visitor',
             'Browser request metadata',
             'E-mail address hash',
         ],
@@ -171,7 +171,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'privacy_url' => 'https://webtrees.net/user/privacy/',
         'description' => 'webtrees may contact the webtrees update server to check whether a newer webtrees version is available.',
         'data' => [
-            'IP addresses',
+            'IP address of the web server',
             'Technical request metadata',
             'Installed webtrees version',
             'PHP version',
@@ -187,7 +187,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'privacy_url' => 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
         'description' => 'webtrees may contact GitHub to check whether a newer version of a custom module is available.',
         'data' => [
-            'IP addresses',
+            'IP address of the web server',
             'Technical request metadata',
         ],
     ];
@@ -202,7 +202,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'privacy_url' => 'https://osmfoundation.org/wiki/Privacy_Policy',
         'group' => 'map',
         'data' => [
-            'IP addresses',
+            'IP address of the visitor',
             'Location data shown on maps',
             'Map display settings',
         ],
@@ -216,7 +216,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'privacy_url' => 'https://www.openstreetmap.de/impressum/datenschutz/',
         'group' => 'map',
         'data' => [
-            'IP addresses',
+            'IP address of the visitor',
             'Location data shown on maps',
             'Map display settings',
         ],
@@ -229,7 +229,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'country' => 'France',
         'group' => 'map',
         'data' => [
-            'IP addresses',
+            'IP address of the visitor',
             'Location data shown on maps',
             'Map display settings',
         ],
@@ -247,7 +247,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://privacy.microsoft.com/privacystatement',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -259,7 +259,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://privacy.microsoft.com/privacystatement',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -271,7 +271,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://www.esri.com/en-us/privacy/privacy-statements/privacy-statement',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -283,7 +283,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://policies.google.com/privacy',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -295,7 +295,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://policies.google.com/privacy',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -307,7 +307,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://legal.here.com/privacy/policy',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -319,7 +319,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://www.mapbox.com/legal/privacy',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],
@@ -337,7 +337,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'privacy_url' => 'https://www.lantmateriet.se/en/about-lantmateriet/processing-of-personal-data-at-lantmateriet/',
             'group' => 'map',
             'data' => [
-                'IP addresses',
+                'IP address of the visitor',
                 'Location data shown on maps',
                 'Map display settings',
             ],

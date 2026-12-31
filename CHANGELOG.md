@@ -7,6 +7,7 @@
 * Enabled map modules with an unknown provider are listed by their title instead of being omitted; the settings page names them so that the missing details can be added (#187).
 * Reduced the size of the release package from 13 MB to less than 1 MB; the README loads its screenshots from GitHub.
 * The privacy policy explains that map data is transferred only when a page with a map is opened, and only to the provider of the selected map (#185).
+* The privacy policy states for each service listed by the module itself whether the IP address of the visitor or of the web server is transferred (#186).
 
 ## 2.2.6.13 - 2026-12-31
 

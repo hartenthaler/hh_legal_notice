@@ -3336,3 +3336,11 @@ msgstr "Ihr Browser lädt die Karten direkt von den Servern des Kartenanbieters.
 #: resources/views/page/sections/third-party-services.phtml
 msgid "This happens only when you open a page containing a map, and only to the provider of the map that is currently selected."
 msgstr "Das geschieht nur, wenn Sie eine Seite mit einer Karte öffnen, und nur an den Anbieter der gerade ausgewählten Karte."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the visitor"
+msgstr "IP-Adresse des Besuchers"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the web server"
+msgstr "IP-Adresse des Webservers"
