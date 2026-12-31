@@ -85,9 +85,9 @@ Consolidation never discards a later module report. The generated privacy
 policy lists every supplying module together with its specific description and
 data categories. Distinct descriptions and data categories are retained;
 duplicates are removed. Conflicting non-empty names, URLs, operators, hosts,
-countries, or privacy URLs are retained as lists. If any reported country is outside the
-European Union, the consolidated service is treated conservatively as a
-possible third-country transfer.
+countries, or privacy URLs are retained as lists. If any reported country is
+outside the European Economic Area, the consolidated service is treated
+conservatively as a possible third-country transfer.
 
 The Wikimedia family is a deliberate special case. Reports for Wikimedia,
 Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
@@ -98,9 +98,10 @@ Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
 Enabled map and place-search modules (`ModuleMapProviderInterface`,
 `ModuleMapLinkInterface`, `ModuleMapAutocompleteInterface`) that
 `hh_legal_notice` does not know are listed by their title, with the hosts of
-their tile layers but without URL and country. Such a module that reports at least
-one third-party service through `privacyNotices()` is represented by its own
-report instead.
+their tile layers but without URL and country. If such a module reports at least
+one third-party service through `privacyNotices()`, it is represented by its own
+report instead. That report should therefore cover every service the module uses,
+and its `description` should state whether maps are embedded or only linked.
 
 The `country` value is used to determine whether a service may involve a
 third-country transfer when EU data-protection law applies. It should describe
