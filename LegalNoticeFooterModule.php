@@ -223,7 +223,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'url' => 'https://www.openstreetmap.de/',
         'operator' => 'FOSSGIS e.V.',
         'country' => 'Germany',
-        'privacy_url' => 'https://www.openstreetmap.de/impressum/datenschutz/',
+        'privacy_url' => 'https://www.fossgis.de/datenschutzerkl%C3%A4rung/',
         'group' => 'map',
         'data' => [
             'IP address of the visitor',
