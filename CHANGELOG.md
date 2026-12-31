@@ -11,6 +11,7 @@ Third-party services in the privacy policy:
 * Enabled place-search modules such as GeoNames and openrouteservice are listed, with the explanation that the web server sends the query (#189).
 * Enabled map and place-search modules with an unknown provider are listed by their title. The settings page names them, so that the administrator can add the URL and country (#187, #189).
 * The list of services is sorted alphabetically by name.
+* A service that is reported by several modules with different IDs or slightly different URLs is listed only once, in the table as well as among the third-country transfers. The data transferred by webtrees itself is stated separately from the use by other modules.
 * Esri and ArcGIS are listed as one service, whichever of the two URLs is reported or configured.
 * For each service listed by the module itself, the privacy policy states whether the IP address of the visitor or of the web server is transferred (#186).
 

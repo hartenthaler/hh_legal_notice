@@ -1861,7 +1861,7 @@ class LegalNoticeFooterModule extends AbstractModule
         }
 
         $services = [
-            ...$services,
+            ...array_map(static fn (array $service): array => ['canonical' => true] + $service, $services),
             ...$this->mapThirdPartyServices($tree, $user),
             ...$this->placeSearchServices($tree, $user),
             ...$this->moduleThirdPartyServices(),
@@ -1915,7 +1915,7 @@ class LegalNoticeFooterModule extends AbstractModule
 
         if ($services !== []) {
             return array_map(
-                static fn (array $service): array => $usage + self::withTileServerHosts($service, $hosts),
+                static fn (array $service): array => ['canonical' => true] + $usage + self::withTileServerHosts($service, $hosts),
                 $services
             );
         }
@@ -1966,7 +1966,7 @@ class LegalNoticeFooterModule extends AbstractModule
 
         foreach ($this->modulesByComponent(ModuleMapAutocompleteInterface::class, $tree, $user) as $module) {
             if (isset(self::PLACE_SEARCH_SERVICES_BY_MODULE[$module->name()])) {
-                $services[] = self::PLACE_SEARCH_SERVICES_BY_MODULE[$module->name()];
+                $services[] = ['canonical' => true] + self::PLACE_SEARCH_SERVICES_BY_MODULE[$module->name()];
             } elseif (!$this->reportsThirdPartyServices($module->name())) {
                 $services[] = $this->unknownModuleService($module, $this->plainModuleTitle($module), 'place-search', self::PLACE_SEARCH_DATA);
             }
@@ -2120,24 +2120,22 @@ class LegalNoticeFooterModule extends AbstractModule
     private function uniqueThirdPartyServices(array $services): array
     {
         $unique = [];
-        $indexByKey = [];
 
         foreach ($services as $service) {
             $service = $this->preparedThirdPartyService($service);
-            $key = $this->thirdPartyServiceKey($service);
 
-            if ($key === '') {
+            if ($service['service_ids'] === [] && $service['urls'] === []) {
                 continue;
             }
 
-            if (!isset($indexByKey[$key])) {
-                $indexByKey[$key] = count($unique);
-                $unique[] = $service;
-                continue;
+            foreach ($unique as $index => $known) {
+                if ($this->isSameThirdPartyService($known, $service)) {
+                    $unique[$index] = $this->mergeThirdPartyService($known, $service);
+                    continue 2;
+                }
             }
 
-            $index = $indexByKey[$key];
-            $unique[$index] = $this->mergeThirdPartyService($unique[$index], $service);
+            $unique[] = $service;
         }
 
         return $unique;
@@ -2185,6 +2183,11 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] = [$esri['privacy_url']];
         }
 
+        $service['canonical'] = (bool) ($service['canonical'] ?? false);
+        $service['service_ids'] = $this->uniqueNonEmptyStrings([
+            $service['service_ids'] ?? [],
+            strtolower(trim((string) ($service['service_id'] ?? ''))),
+        ]);
         $service['names'] = $this->uniqueNonEmptyStrings([
             $service['names'] ?? [],
             (string) ($service['name'] ?? ''),
@@ -2222,24 +2225,44 @@ class LegalNoticeFooterModule extends AbstractModule
         $service['data'] = $this->uniqueNonEmptyStrings($service['data'] ?? []);
         $service['map_usages'] = $this->uniqueNonEmptyStrings($service['map_usages'] ?? []);
         $service['usages'] = $this->uniqueThirdPartyServiceUsages($service['usages'] ?? []);
+        // Data of the use by webtrees itself; reporting modules describe their data in "usages".
+        $service['own_data'] ??= $service['usages'] === [] ? $service['data'] : [];
 
         return $service;
     }
 
     /**
-     * @param array<string,mixed> $service
+     * Two reports describe the same service if they share a service ID, or a URL
+     * without contradicting service IDs, or both URL and name. A service known to
+     * this module is also recognised by its name.
+     *
+     * @param array<string,mixed> $left
+     * @param array<string,mixed> $right
      */
-    private function thirdPartyServiceKey(array $service): string
+    private function isSameThirdPartyService(array $left, array $right): bool
     {
-        $serviceId = strtolower(trim((string) ($service['service_id'] ?? '')));
-
-        if ($serviceId !== '') {
-            return 'id:' . $serviceId;
+        if (array_intersect($left['service_ids'], $right['service_ids']) !== []) {
+            return true;
         }
 
-        $url = strtolower(rtrim(trim((string) ($service['url'] ?? '')), '/'));
+        $nameToken = static fn (string $name): string => mb_strtolower(trim(str_replace(['™', '®'], '', $name)));
 
-        return $url !== '' ? 'url:' . $url : '';
+        $sameName = array_intersect(array_map($nameToken, $left['names']), array_map($nameToken, $right['names'])) !== [];
+        $sameUrl = array_intersect(array_map(self::urlToken(...), $left['urls']), array_map(self::urlToken(...), $right['urls'])) !== [];
+
+        if ($sameName && ($left['canonical'] || $right['canonical'])) {
+            return true;
+        }
+
+        return $sameUrl && ($sameName || $left['service_ids'] === [] || $right['service_ids'] === []);
+    }
+
+    /**
+     * URL without the parts that do not distinguish services: scheme, "www." and trailing slash.
+     */
+    private static function urlToken(string $url): string
+    {
+        return strtolower(rtrim(preg_replace('~^https?://(www\.)?~i', '', trim($url)) ?? '', '/'));
     }
 
     /**
@@ -2250,13 +2273,35 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     private function mergeThirdPartyService(array $left, array $right): array
     {
-        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'info_urls', 'descriptions', 'data', 'map_usages'] as $field) {
+        if ($right['canonical'] && !$left['canonical']) {
+            [$left, $right] = [$right, $left];
+        }
+
+        // Name, links and group of a service known to this module take precedence.
+        $known = $left['canonical'] && !$right['canonical'];
+        if ($known) {
+            $right['names'] = $right['urls'] = [];
+            $right['group'] = '';
+            if ($left['privacy_urls'] !== []) {
+                $right['privacy_urls'] = [];
+            }
+        }
+
+        foreach (['service_ids', 'names', 'urls', 'operators', 'hosts', 'privacy_urls', 'info_urls', 'descriptions', 'data', 'own_data', 'map_usages'] as $field) {
             $left[$field] = $this->uniqueNonEmptyStrings([
                 $left[$field] ?? [],
                 $right[$field] ?? [],
             ]);
         }
 
+        foreach (['urls', 'privacy_urls'] as $field) {
+            $left[$field] = array_values(array_intersect_key(
+                $left[$field],
+                array_unique(array_map(self::urlToken(...), $left[$field]))
+            ));
+        }
+
+        $left['countries'] = $this->mergedCountries([...$left['countries'], ...$right['countries']]);
         $left['usages'] = $this->uniqueThirdPartyServiceUsages([
             $left['usages'] ?? [],
             $right['usages'] ?? [],
@@ -2271,6 +2316,30 @@ class LegalNoticeFooterModule extends AbstractModule
         }
 
         return $left;
+    }
+
+    /**
+     * Remove countries that are repeated in the current language, and placeholders
+     * such as "International" if an actual country is known.
+     *
+     * @param list<string> $countries
+     *
+     * @return list<string>
+     */
+    private function mergedCountries(array $countries): array
+    {
+        $unique = [];
+
+        foreach ($this->uniqueNonEmptyStrings($countries) as $country) {
+            $unique[mb_strtolower(MoreI18N::xlate($country))] ??= $country;
+        }
+
+        $actual = array_filter(
+            $unique,
+            static fn (string $country): bool => !in_array(mb_strtolower($country), ['international', 'worldwide', 'weltweit', 'global'], true)
+        );
+
+        return array_values($actual !== [] ? $actual : $unique);
     }
 
     /**

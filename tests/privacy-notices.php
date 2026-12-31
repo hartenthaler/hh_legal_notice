@@ -308,6 +308,37 @@ $esri = $named(new Fisharebest\Webtrees\Module\EsriMaps(), 'esri-maps');
 $check(array_column($services, 'name') === ['Esri/ArcGIS', 'OpenStreetMap', 'OpenStreetMap Deutschland', 'OpenStreetMap France'], 'Consolidate Esri and ArcGIS and sort the services by name');
 $check($services[0]['urls'] === ['https://www.arcgis.com/'] && $services[0]['countries'] === ['United States'] && $services[0]['hosts'] === ['server.arcgisonline.com'], 'Use one URL for Esri and keep the tile server');
 
+$reports = static fn (string $name, array $services): AbstractModule => $named(new PrivacyTestProvider(['third_party_services' => $services]), $name);
+$all = [
+    $named(new Fisharebest\Webtrees\Module\GoogleMaps(), 'google-maps'),
+    $named(new Fisharebest\Webtrees\Module\HereMaps(), 'here-maps'),
+    $esri, $osm, $gazetteers[0],
+    $reports('Maps', [
+        ['service_id' => 'google', 'name' => 'Google™ maps', 'url' => 'https://maps.google.com', 'country' => 'United States', 'group' => 'other', 'description' => 'Google use'],
+        ['service_id' => 'here', 'name' => 'Here maps', 'url' => 'https://www.here.com', 'country' => 'Netherlands'],
+        ['service_id' => 'esri-arcgis', 'name' => 'Esri/ArcGIS', 'url' => 'https://www.esri.com', 'country' => 'United States'],
+        ['service_id' => 'osm', 'name' => 'OpenStreetMap™', 'url' => 'https://openstreetmap.org', 'country' => 'United Kingdom'],
+        ['service_id' => 'nominatim', 'name' => 'Nominatim / OpenStreetMap', 'url' => 'https://nominatim.openstreetmap.org/', 'country' => 'United Kingdom'],
+        ['service_id' => 'geo', 'name' => 'GeoNames', 'url' => 'https://www.geonames.org/', 'country' => 'International'],
+        ['service_id' => 'factgrid', 'name' => 'FactGrid', 'url' => 'https://database.factgrid.de/', 'country' => 'Germany'],
+    ]),
+    $reports('DNA', [
+        ['service_id' => 'github', 'name' => 'GitHub', 'url' => 'https://github.com/YFullTeam', 'country' => 'United States', 'description' => 'Haplogroup trees', 'data' => ['Server request']],
+        ['name' => 'FactGrid', 'url' => 'https://database.factgrid.de', 'country' => 'Germany'],
+    ]),
+];
+[$mapServices] = $maps($all);
+$check(array_column($mapServices, 'name') === ['Esri/ArcGIS', 'Google™ maps', 'Here maps', 'OpenStreetMap', 'OpenStreetMap Deutschland', 'OpenStreetMap France'], 'Merge map services reported with other IDs and URLs');
+$check($mapServices[1]['urls'] === ['https://www.google.com/maps'] && count($mapServices[1]['usages']) === 1, 'Prefer the known URL and keep the reported use');
+[$geo] = $maps($all, '', 'place-search');
+$check(count($geo) === 1 && $geo[0]['countries'] === ['Switzerland'], 'Drop a placeholder if the country is known');
+[$other] = $maps($all, '', '');
+$check(array_column($other, 'name') === ['FactGrid', 'GitHub', 'Nominatim / OpenStreetMap', 'webtrees update server'], 'List every other service once and keep distinct services apart');
+$check($other[0]['urls'] === ['https://database.factgrid.de/'], 'List equivalent URLs once');
+$otherHtml = $renderServices([...$other, ...$mapServices]);
+$check(substr_count($otherHtml, 'webtrees may contact GitHub') === 1 && substr_count($otherHtml, 'Haplogroup trees') === 1 && str_contains($otherHtml, '<li>IP address of the web server</li>'), 'Describe GitHub once with its own data and the use by modules');
+$check(preg_match('/This may apply.*?<\/p>/s', $otherHtml, $transfer) === 1 && str_contains($transfer[0], '<strong>Esri/ArcGIS</strong>, <strong>GitHub</strong>, <strong>Google™ maps</strong>, <strong>Nominatim / OpenStreetMap</strong>, <strong>OpenStreetMap</strong>.'), 'List each third-country service once');
+
 $reporting = $named(new PrivacyTestMap(['third_party_services' => [
     'name' => 'Reported', 'url' => 'https://reported.example/', 'group' => 'map', 'operator' => 'Example e.V.', 'host' => ['a.example', 'b.example'],
 ]]), 'Reporting map');

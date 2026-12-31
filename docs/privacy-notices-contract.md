@@ -68,10 +68,17 @@ supplying module:
 `hh_legal_notice` ignores the complete service entry. Empty optional strings and
 empty `data` entries are removed or treated as absent.
 
-Services with the same non-empty `service_id` are consolidated. Without a
-`service_id`, an exact normalized `url` match is used as a compatibility
-fallback. Similar names or related domains are not merged heuristically,
-because that could combine distinct services accidentally.
+Services with the same non-empty `service_id` are consolidated. Services with
+the same `url` are consolidated if at least one of them has no `service_id`, or
+if their names are equal as well. The comparison ignores the scheme, a leading
+`www.` and a trailing slash of the URL, and letter case and trademark signs of
+the name. Similar names or related domains are not merged heuristically, because
+that could combine distinct services accidentally.
+
+A service that `hh_legal_notice` lists itself, for example GitHub or an enabled
+webtrees map provider, is also recognised by its name alone. Its name, URL,
+privacy URL and group take precedence over those of the report. A placeholder
+such as "International" is dropped if an actual country is known.
 
 GOV uses the canonical `service_id` `gov`, name `GOV`, service URL
 `https://gov.genealogy.net/` and privacy URL
