@@ -9,7 +9,7 @@
 
 This [webtrees](https://www.webtrees.net) module adds a footer link to a legal notice and privacy policy page.
 
-Current module version: **2.2.6.12**.
+Current module version: **2.2.6.13**.
 
 > [!IMPORTANT]
 > This module does not provide legal advice.
