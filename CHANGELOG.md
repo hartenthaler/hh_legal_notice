@@ -6,6 +6,7 @@
 * The list of third-party services shows the operator and the contacted servers where known; other modules can report them using the new optional fields `operator` and `host` of the `privacyNotices()` contract (#184).
 * Enabled map modules with an unknown provider are listed by their title instead of being omitted; the settings page names them so that the missing details can be added (#187).
 * Reduced the size of the release package from 13 MB to less than 1 MB; the README loads its screenshots from GitHub.
+* The privacy policy explains that map data is transferred only when a page with a map is opened, and only to the provider of the selected map (#185).
 
 ## 2.2.6.13 - 2026-12-31
 

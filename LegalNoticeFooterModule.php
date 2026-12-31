@@ -1746,6 +1746,7 @@ class LegalNoticeFooterModule extends AbstractModule
             'analytics'                 => $this->analyticsModules($tree, $user),
             'trackingServices'          => $this->trackingServices($tree, $user),
             'thirdPartyServices'        => $this->thirdPartyServices($tree, $user),
+            'embedsMaps'                => $this->modulesByComponent(ModuleMapProviderInterface::class, $tree, $user)->isNotEmpty(),
             'cookiesServices'           => [],
             'moduleSecurityMeasures'     => $this->moduleSecurityMeasures(),
             'modulePersonalData'        => $this->modulePersonalData(),

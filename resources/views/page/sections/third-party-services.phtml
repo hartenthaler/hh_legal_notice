@@ -132,6 +132,13 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                 <?php $mapServiceProviders = array_filter($thirdPartyServicesWithData, static fn (array $service): bool => ($service['group'] ?? '') === 'map') ?>
                 <?php if (count($mapServiceProviders) > 0) : ?>
                     <h5><?= I18N::translate('Map service providers') ?></h5>
+
+                    <?php if ($embedsMaps ?? false) : ?>
+                        <p>
+                            <?= I18N::translate('Your browser loads the maps directly from the servers of the map provider. In doing so, it transmits your IP address and the map section displayed.') ?>
+                            <?= I18N::translate('This happens only when you open a page containing a map, and only to the provider of the map that is currently selected.') ?>
+                        </p>
+                    <?php endif ?>
                 <?php endif ?>
                 <ul>
                     <?php foreach ($thirdPartyServicesWithData as $service) : ?>
@@ -140,7 +147,6 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                         <?php endif ?>
                         <li>
                             <strong><?= e($service['name']) ?></strong>
-                            <?= I18N::translate('This website may embed maps from %s. The map content is loaded from servers of this provider, and the provider may process data such as IP addresses, displayed location data, and selected map settings to provide and cache the map functions.', e($service['name'])) ?>
                             <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
                             <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
                                 <br>
