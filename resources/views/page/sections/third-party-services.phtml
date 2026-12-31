@@ -178,6 +178,10 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                 <br><?= I18N::translate('Privacy notice:') ?>
                                 <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
                             <?php endforeach ?>
+                            <?php foreach (($service['info_urls'] ?? []) as $infoUrl) : ?>
+                                <br><?= I18N::translate('Information from the provider:') ?>
+                                <a href="<?= e($infoUrl) ?>"><?= e($infoUrl) ?></a>
+                            <?php endforeach ?>
                         </li>
                     <?php endforeach ?>
                 </ul>
@@ -215,6 +219,10 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                             <?php foreach (($service['privacy_urls'] ?? []) as $privacyUrl) : ?>
                                 <br><?= I18N::translate('Privacy notice:') ?>
                                 <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
+                            <?php endforeach ?>
+                            <?php foreach (($service['info_urls'] ?? []) as $infoUrl) : ?>
+                                <br><?= I18N::translate('Information from the provider:') ?>
+                                <a href="<?= e($infoUrl) ?>"><?= e($infoUrl) ?></a>
                             <?php endforeach ?>
                         </li>
                     <?php endforeach ?>

@@ -300,6 +300,7 @@ $check(array_column($services, 'operators') === [['Unxos GmbH'], ['HeiGIT gGmbH'
 $check(array_column($services, 'thirdCountryTransfer') === [true, false, false], 'Only GeoNames is a third-country recipient');
 $placeHtml = $renderServices($services, false);
 $check(substr_count($placeHtml, 'Your IP address is not transmitted.') === 1 && substr_count($placeHtml, '<li>IP address of the web server</li>') === 3 && !str_contains($placeHtml, 'IP address of the visitor'), 'Explain that the web server sends the query');
+$check(str_contains($placeHtml, 'Information from the provider:') && str_contains($placeHtml, 'href="https://www.geonames.org/export#terms"') && str_contains($osmHtml, 'href="https://www.openstreetmap.fr/mentions-legales/"'), 'Link the information of providers without a privacy notice');
 $check(!str_contains($osmHtml, 'Place search'), 'Omit the group without a place-search module');
 
 $esri = $named(new Fisharebest\Webtrees\Module\EsriMaps(), 'esri-maps');

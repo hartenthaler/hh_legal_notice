@@ -3378,3 +3378,7 @@ msgstr "Eingegebener Suchtext für einen Ort"
 #: resources/views/page/sections/third-party-services.phtml
 msgid "Access identifier of this website"
 msgstr "Zugangskennung dieser Website"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Information from the provider:"
+msgstr "Angaben des Anbieters:"

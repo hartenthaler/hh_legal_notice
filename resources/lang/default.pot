@@ -2175,3 +2175,7 @@ msgstr ""
 #: resources/views/page/sections/third-party-services.phtml
 msgid "Access identifier of this website"
 msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Information from the provider:"
+msgstr ""
