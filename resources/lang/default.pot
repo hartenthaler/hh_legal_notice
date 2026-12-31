@@ -2123,7 +2123,7 @@ msgid "Server:"
 msgstr ""
 
 #: resources/views/settings.phtml
-msgid "The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
+msgid "The provider of the following modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
 msgstr ""
 
 #: resources/views/page/sections/third-party-services.phtml
@@ -2154,4 +2154,28 @@ msgstr ""
 
 #: resources/views/page/sections/third-party-services.phtml
 msgid "Coordinates of the selected place"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Place search"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "When place names are edited, this website may query external gazetteers. In doing so, the web server transmits the search text entered to the provider."
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Your IP address is not transmitted."
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Search text entered for a place"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Access identifier of this website"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Information from the provider:"
 msgstr ""

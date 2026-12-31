@@ -56,6 +56,7 @@ use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigTrait;
 use Fisharebest\Webtrees\Module\ModuleInterface;
+use Fisharebest\Webtrees\Module\ModuleMapAutocompleteInterface;
 use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
 use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
 use Fisharebest\Webtrees\Registry;
@@ -192,7 +193,7 @@ class LegalNoticeFooterModule extends AbstractModule
         ],
     ];
 
-    private const UNKNOWN_MAP_SERVICE_PREFIX = 'map-module:';
+    private const UNKNOWN_SERVICE_PREFIX = 'module:';
 
     private const MAP_USAGE_EMBEDDED = 'embedded';
     private const MAP_USAGE_LINKED = 'linked';
@@ -222,7 +223,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'url' => 'https://www.openstreetmap.de/',
         'operator' => 'FOSSGIS e.V.',
         'country' => 'Germany',
-        'privacy_url' => 'https://www.openstreetmap.de/impressum/datenschutz/',
+        'privacy_url' => 'https://www.fossgis.de/datenschutzerkl%C3%A4rung/',
         'group' => 'map',
         'data' => [
             'IP address of the visitor',
@@ -236,6 +237,7 @@ class LegalNoticeFooterModule extends AbstractModule
         'url' => 'https://www.openstreetmap.fr/',
         'operator' => 'OpenStreetMap France',
         'country' => 'France',
+        'info_url' => 'https://www.openstreetmap.fr/mentions-legales/',
         'group' => 'map',
         'data' => [
             'IP address of the visitor',
@@ -350,6 +352,35 @@ class LegalNoticeFooterModule extends AbstractModule
                 'Location data shown on maps',
                 'Map display settings',
             ],
+        ],
+    ];
+
+    private const PLACE_SEARCH_DATA = [
+        'IP address of the web server',
+        'Search text entered for a place',
+        'Access identifier of this website',
+    ];
+
+    private const PLACE_SEARCH_SERVICES_BY_MODULE = [
+        'geonames' => [
+            'name' => 'GeoNames',
+            'url' => 'https://www.geonames.org/',
+            'operator' => 'Unxos GmbH',
+            'host' => 'secure.geonames.org',
+            'country' => 'Switzerland',
+            'info_url' => 'https://www.geonames.org/export#terms',
+            'group' => 'place-search',
+            'data' => self::PLACE_SEARCH_DATA,
+        ],
+        'openrouteservice' => [
+            'name' => 'openrouteservice',
+            'url' => 'https://openrouteservice.org/',
+            'operator' => 'HeiGIT gGmbH',
+            'host' => 'api.openrouteservice.org',
+            'country' => 'Germany',
+            'privacy_url' => 'https://heigit.org/privacy-policy/',
+            'group' => 'place-search',
+            'data' => self::PLACE_SEARCH_DATA,
         ],
     ];
 
@@ -711,7 +742,7 @@ class LegalNoticeFooterModule extends AbstractModule
         $response['researchTypePrompts'] = $this->researchTypePrompts();
         $response['researchTypeDetailPreferences'] = $this->researchTypeDetailPreferences();
         $response['researchPurposeTreeSummaries'] = $this->researchPurposeTreeSummaries();
-        $response['incompleteMapServices'] = $this->incompleteMapServiceNames();
+        $response['incompleteServices'] = $this->incompleteServiceNames();
 
         $preferences = $this->listOfPreferences();
         foreach ($preferences as $preference) {
@@ -1830,15 +1861,20 @@ class LegalNoticeFooterModule extends AbstractModule
         }
 
         $services = [
-            ...$services,
+            ...array_map(static fn (array $service): array => ['canonical' => true] + $service, $services),
             ...$this->mapThirdPartyServices($tree, $user),
+            ...$this->placeSearchServices($tree, $user),
             ...$this->moduleThirdPartyServices(),
             ...$this->additionalThirdPartyServices(),
         ];
 
+        $services = $this->uniqueThirdPartyServices($services);
+        $comparator = I18N::comparator();
+        usort($services, static fn (array $x, array $y): int => $comparator($x['names'][0] ?? '', $y['names'][0] ?? ''));
+
         return array_map(
             fn (array $service): array => $this->withThirdCountryTransferFlag($service),
-            $this->uniqueThirdPartyServices($services)
+            $services
         );
     }
 
@@ -1879,7 +1915,7 @@ class LegalNoticeFooterModule extends AbstractModule
 
         if ($services !== []) {
             return array_map(
-                static fn (array $service): array => $usage + self::withTileServerHosts($service, $hosts),
+                static fn (array $service): array => ['canonical' => true] + $usage + self::withTileServerHosts($service, $hosts),
                 $services
             );
         }
@@ -1888,24 +1924,55 @@ class LegalNoticeFooterModule extends AbstractModule
             return [];
         }
 
-        $service = $usage + [
-            'service_id' => self::UNKNOWN_MAP_SERVICE_PREFIX . $module->name(),
+        return [$usage + $this->unknownModuleService($module, $title, 'map', self::OPENSTREETMAP_SERVICE['data']) + ['hosts' => $hosts]];
+    }
+
+    /**
+     * Entry for a module whose provider is unknown. The administrator can supply
+     * URL and country in the settings, using the title of the module as the name.
+     *
+     * @param list<string> $data
+     *
+     * @return array<string,mixed>
+     */
+    private function unknownModuleService(ModuleInterface $module, string $title, string $group, array $data): array
+    {
+        $service = [
+            'service_id' => self::UNKNOWN_SERVICE_PREFIX . $module->name(),
             'name' => $title,
             'url' => '',
             'country' => '',
-            'group' => 'map',
-            'hosts' => $hosts,
-            'data' => self::OPENSTREETMAP_SERVICE['data'],
+            'group' => $group,
+            'data' => $data,
         ];
 
-        // The administrator can supply the missing details under the title of the module.
         foreach ($this->additionalThirdPartyServices() as $additional) {
             if (mb_strtolower($additional['name']) === mb_strtolower($title)) {
-                return [['service_id' => '', 'url' => $additional['url'], 'country' => $additional['country']] + $service];
+                return ['service_id' => '', 'url' => $additional['url'], 'country' => $additional['country']] + $service;
             }
         }
 
-        return [$service];
+        return $service;
+    }
+
+    /**
+     * External gazetteers that the web server queries while an editor enters a place.
+     *
+     * @return list<array<string,mixed>>
+     */
+    private function placeSearchServices(?Tree $tree, UserInterface $user): array
+    {
+        $services = [];
+
+        foreach ($this->modulesByComponent(ModuleMapAutocompleteInterface::class, $tree, $user) as $module) {
+            if (isset(self::PLACE_SEARCH_SERVICES_BY_MODULE[$module->name()])) {
+                $services[] = ['canonical' => true] + self::PLACE_SEARCH_SERVICES_BY_MODULE[$module->name()];
+            } elseif (!$this->reportsThirdPartyServices($module->name())) {
+                $services[] = $this->unknownModuleService($module, $this->plainModuleTitle($module), 'place-search', self::PLACE_SEARCH_DATA);
+            }
+        }
+
+        return $services;
     }
 
     /**
@@ -2024,15 +2091,15 @@ class LegalNoticeFooterModule extends AbstractModule
     }
 
     /**
-     * Titles of the enabled map modules whose provider is unknown.
+     * Titles of the enabled map and place-search modules whose provider is unknown.
      *
      * @return list<string>
      */
-    private function incompleteMapServiceNames(): array
+    private function incompleteServiceNames(): array
     {
         return array_column(array_filter(
-            $this->mapThirdPartyServices(null, Auth::user()),
-            static fn (array $service): bool => str_starts_with((string) ($service['service_id'] ?? ''), self::UNKNOWN_MAP_SERVICE_PREFIX)
+            [...$this->mapThirdPartyServices(null, Auth::user()), ...$this->placeSearchServices(null, Auth::user())],
+            static fn (array $service): bool => str_starts_with((string) ($service['service_id'] ?? ''), self::UNKNOWN_SERVICE_PREFIX)
         ), 'name');
     }
 
@@ -2053,24 +2120,22 @@ class LegalNoticeFooterModule extends AbstractModule
     private function uniqueThirdPartyServices(array $services): array
     {
         $unique = [];
-        $indexByKey = [];
 
         foreach ($services as $service) {
             $service = $this->preparedThirdPartyService($service);
-            $key = $this->thirdPartyServiceKey($service);
 
-            if ($key === '') {
+            if ($service['service_ids'] === [] && $service['urls'] === []) {
                 continue;
             }
 
-            if (!isset($indexByKey[$key])) {
-                $indexByKey[$key] = count($unique);
-                $unique[] = $service;
-                continue;
+            foreach ($unique as $index => $known) {
+                if ($this->isSameThirdPartyService($known, $service)) {
+                    $unique[$index] = $this->mergeThirdPartyService($known, $service);
+                    continue 2;
+                }
             }
 
-            $index = $indexByKey[$key];
-            $unique[$index] = $this->mergeThirdPartyService($unique[$index], $service);
+            $unique[] = $service;
         }
 
         return $unique;
@@ -2106,6 +2171,23 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] = [$service['privacy_url']];
         }
 
+        if ($this->isEsriService($service)) {
+            $esri = self::MAP_SERVICES_BY_MODULE['esri-maps'];
+            $service['service_id'] = 'esri';
+            $service['name'] = $esri['name'];
+            $service['names'] = [$esri['name']];
+            $service['url'] = $esri['url'];
+            $originalUrl = $esri['url'];
+            $service['urls'] = [$esri['url']];
+            $service['privacy_url'] = $esri['privacy_url'];
+            $service['privacy_urls'] = [$esri['privacy_url']];
+        }
+
+        $service['canonical'] = (bool) ($service['canonical'] ?? false);
+        $service['service_ids'] = $this->uniqueNonEmptyStrings([
+            $service['service_ids'] ?? [],
+            strtolower(trim((string) ($service['service_id'] ?? ''))),
+        ]);
         $service['names'] = $this->uniqueNonEmptyStrings([
             $service['names'] ?? [],
             (string) ($service['name'] ?? ''),
@@ -2123,6 +2205,11 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] ?? [],
             (string) ($service['privacy_url'] ?? ''),
         ]);
+        // Legal notice or terms of a provider that has no privacy notice.
+        $service['info_urls'] = $this->uniqueNonEmptyStrings([
+            $service['info_urls'] ?? [],
+            (string) ($service['info_url'] ?? ''),
+        ]);
         $service['operators'] = $this->uniqueNonEmptyStrings([
             $service['operators'] ?? [],
             $service['operator'] ?? '',
@@ -2138,24 +2225,44 @@ class LegalNoticeFooterModule extends AbstractModule
         $service['data'] = $this->uniqueNonEmptyStrings($service['data'] ?? []);
         $service['map_usages'] = $this->uniqueNonEmptyStrings($service['map_usages'] ?? []);
         $service['usages'] = $this->uniqueThirdPartyServiceUsages($service['usages'] ?? []);
+        // Data of the use by webtrees itself; reporting modules describe their data in "usages".
+        $service['own_data'] ??= $service['usages'] === [] ? $service['data'] : [];
 
         return $service;
     }
 
     /**
-     * @param array<string,mixed> $service
+     * Two reports describe the same service if they share a service ID, or a URL
+     * without contradicting service IDs, or both URL and name. A service known to
+     * this module is also recognised by its name.
+     *
+     * @param array<string,mixed> $left
+     * @param array<string,mixed> $right
      */
-    private function thirdPartyServiceKey(array $service): string
+    private function isSameThirdPartyService(array $left, array $right): bool
     {
-        $serviceId = strtolower(trim((string) ($service['service_id'] ?? '')));
-
-        if ($serviceId !== '') {
-            return 'id:' . $serviceId;
+        if (array_intersect($left['service_ids'], $right['service_ids']) !== []) {
+            return true;
         }
 
-        $url = strtolower(rtrim(trim((string) ($service['url'] ?? '')), '/'));
+        $nameToken = static fn (string $name): string => mb_strtolower(trim(str_replace(['™', '®'], '', $name)));
 
-        return $url !== '' ? 'url:' . $url : '';
+        $sameName = array_intersect(array_map($nameToken, $left['names']), array_map($nameToken, $right['names'])) !== [];
+        $sameUrl = array_intersect(array_map(self::urlToken(...), $left['urls']), array_map(self::urlToken(...), $right['urls'])) !== [];
+
+        if ($sameName && ($left['canonical'] || $right['canonical'])) {
+            return true;
+        }
+
+        return $sameUrl && ($sameName || $left['service_ids'] === [] || $right['service_ids'] === []);
+    }
+
+    /**
+     * URL without the parts that do not distinguish services: scheme, "www." and trailing slash.
+     */
+    private static function urlToken(string $url): string
+    {
+        return strtolower(rtrim(preg_replace('~^https?://(www\.)?~i', '', trim($url)) ?? '', '/'));
     }
 
     /**
@@ -2166,13 +2273,35 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     private function mergeThirdPartyService(array $left, array $right): array
     {
-        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'descriptions', 'data', 'map_usages'] as $field) {
+        if ($right['canonical'] && !$left['canonical']) {
+            [$left, $right] = [$right, $left];
+        }
+
+        // Name, links and group of a service known to this module take precedence.
+        $known = $left['canonical'] && !$right['canonical'];
+        if ($known) {
+            $right['names'] = $right['urls'] = [];
+            $right['group'] = '';
+            if ($left['privacy_urls'] !== []) {
+                $right['privacy_urls'] = [];
+            }
+        }
+
+        foreach (['service_ids', 'names', 'urls', 'operators', 'hosts', 'privacy_urls', 'info_urls', 'descriptions', 'data', 'own_data', 'map_usages'] as $field) {
             $left[$field] = $this->uniqueNonEmptyStrings([
                 $left[$field] ?? [],
                 $right[$field] ?? [],
             ]);
         }
 
+        foreach (['urls', 'privacy_urls'] as $field) {
+            $left[$field] = array_values(array_intersect_key(
+                $left[$field],
+                array_unique(array_map(self::urlToken(...), $left[$field]))
+            ));
+        }
+
+        $left['countries'] = $this->mergedCountries([...$left['countries'], ...$right['countries']]);
         $left['usages'] = $this->uniqueThirdPartyServiceUsages([
             $left['usages'] ?? [],
             $right['usages'] ?? [],
@@ -2187,6 +2316,30 @@ class LegalNoticeFooterModule extends AbstractModule
         }
 
         return $left;
+    }
+
+    /**
+     * Remove countries that are repeated in the current language, and placeholders
+     * such as "International" if an actual country is known.
+     *
+     * @param list<string> $countries
+     *
+     * @return list<string>
+     */
+    private function mergedCountries(array $countries): array
+    {
+        $unique = [];
+
+        foreach ($this->uniqueNonEmptyStrings($countries) as $country) {
+            $unique[mb_strtolower(MoreI18N::xlate($country))] ??= $country;
+        }
+
+        $actual = array_filter(
+            $unique,
+            static fn (string $country): bool => !in_array(mb_strtolower($country), ['international', 'worldwide', 'weltweit', 'global'], true)
+        );
+
+        return array_values($actual !== [] ? $actual : $unique);
     }
 
     /**
@@ -2291,6 +2444,27 @@ class LegalNoticeFooterModule extends AbstractModule
     }
 
     /** @param array<string,mixed> $service */
+    private function isEsriService(array $service): bool
+    {
+        $id = strtolower(trim((string) ($service['service_id'] ?? '')));
+        $host = strtolower((string) parse_url((string) ($service['url'] ?? ''), PHP_URL_HOST));
+
+        if (!in_array($id, ['', 'esri', 'arcgis'], true)) {
+            return false;
+        }
+
+        foreach (['esri.com', 'arcgis.com', 'arcgisonline.com'] as $domain) {
+            if ($host === $domain || str_ends_with($host, '.' . $domain)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string,mixed> $service
+     */
     private function isWikimediaService(array $service): bool
     {
         $serviceId = strtolower(trim((string) ($service['service_id'] ?? '')));

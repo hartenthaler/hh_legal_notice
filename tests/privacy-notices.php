@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\AbstractModule;
+use Fisharebest\Webtrees\Module\ModuleMapAutocompleteInterface;
 use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
 use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
 use Fisharebest\Webtrees\Registry;
@@ -209,7 +210,7 @@ $named = static function (AbstractModule $module, string $name): AbstractModule 
 
     return $module;
 };
-$maps = static function (array $modules, string $additional = '') use ($named): array {
+$maps = static function (array $modules, string $additional = '', string $group = 'map') use ($named): array {
     Registry::cache(new Fisharebest\Webtrees\Factories\CacheFactory());
     $collection = (new ReflectionMethod(ModuleService::class, 'all'))->getReturnType()->getName();
     Registry::cache()->array()->remember('all-modules', static fn () => new $collection($modules));
@@ -223,10 +224,10 @@ $maps = static function (array $modules, string $additional = '') use ($named): 
     $call = static fn (string $method, mixed ...$arguments): mixed => (new ReflectionMethod(LegalNoticeFooterModule::class, $method))->invoke($module, ...$arguments);
     $services = array_values(array_filter(
         $call('thirdPartyServices', null, new Fisharebest\Webtrees\GuestUser()),
-        static fn (array $service): bool => ($service['group'] ?? '') === 'map'
+        static fn (array $service): bool => ($service['group'] ?? '') === $group
     ));
 
-    return [$services, $call('incompleteMapServiceNames')];
+    return [$services, $call('incompleteServiceNames')];
 };
 $renderServices = static fn (array $services, bool $embedsMaps = true): string => view('privacy-test::page/sections/third-party-services', [
     'thirdPartyServices' => $services, 'trackingServices' => [], 'chapters' => [],
@@ -277,11 +278,67 @@ $broken->throwTitle = true;
 $broken->layers = new Error('Broken layers');
 [$services, $incomplete] = $maps([$map, $link, $broken]);
 $check($incomplete === ['Regional map', 'Broken map', 'Regional link'] && count($services) === 3, 'List unknown map modules by title and survive broken modules');
-$check($services[0]['hosts'] === ['*.tiles.example.org'] && $services[0]['thirdCountryTransfer'] === false, 'Read the tile servers of unknown providers without assuming a country');
+$check($services[2]['hosts'] === ['*.tiles.example.org'] && $services[2]['thirdCountryTransfer'] === false, 'Read the tile servers of unknown providers without assuming a country');
 $unknownHtml = $renderServices($services);
 $check(substr_count($unknownHtml, 'not specified') === 6 && !str_contains($unknownHtml, 'href=""'), 'Render missing URL and country without an empty link');
 [$services, $incomplete] = $maps([$map], 'regional MAP | https://example.org/ | Norway');
 $check(count($services) === 1 && $services[0]['urls'] === ['https://example.org/'] && $services[0]['countries'] === ['Norway'] && $incomplete === [], 'Complete an unknown provider from the settings');
+class PrivacyTestPlaceSearch extends PrivacyTestProvider implements ModuleMapAutocompleteInterface
+{
+    public function searchPlaceNames(string $place): array
+    {
+        throw new RuntimeException('Must not be called');
+    }
+}
+$gazetteers = [
+    $named(new Fisharebest\Webtrees\Module\GeonamesAutocomplete(), 'geonames'),
+    $named(new Fisharebest\Webtrees\Module\OpenRouteServiceAutocomplete(), 'openrouteservice'),
+    $named(new PrivacyTestPlaceSearch(null), 'Other gazetteer'),
+];
+[$services, $incomplete] = $maps($gazetteers, '', 'place-search');
+$check(array_column($services, 'operators') === [['Unxos GmbH'], ['HeiGIT gGmbH'], []] && $incomplete === ['Other gazetteer'], 'List known and unknown place-search modules');
+$check(array_column($services, 'thirdCountryTransfer') === [true, false, false], 'Only GeoNames is a third-country recipient');
+$placeHtml = $renderServices($services, false);
+$check(substr_count($placeHtml, 'Your IP address is not transmitted.') === 1 && substr_count($placeHtml, '<li>IP address of the web server</li>') === 3 && !str_contains($placeHtml, 'IP address of the visitor'), 'Explain that the web server sends the query');
+$check(str_contains($placeHtml, 'Information from the provider:') && str_contains($placeHtml, 'href="https://www.geonames.org/export#terms"') && str_contains($osmHtml, 'href="https://www.openstreetmap.fr/mentions-legales/"'), 'Link the information of providers without a privacy notice');
+$check(!str_contains($osmHtml, 'Place search'), 'Omit the group without a place-search module');
+
+$esri = $named(new Fisharebest\Webtrees\Module\EsriMaps(), 'esri-maps');
+[$services] = $maps([$osm, $esri], "Esri | https://www.esri.com | United States");
+$check(array_column($services, 'name') === ['Esri/ArcGIS', 'OpenStreetMap', 'OpenStreetMap Deutschland', 'OpenStreetMap France'], 'Consolidate Esri and ArcGIS and sort the services by name');
+$check($services[0]['urls'] === ['https://www.arcgis.com/'] && $services[0]['countries'] === ['United States'] && $services[0]['hosts'] === ['server.arcgisonline.com'], 'Use one URL for Esri and keep the tile server');
+
+$reports = static fn (string $name, array $services): AbstractModule => $named(new PrivacyTestProvider(['third_party_services' => $services]), $name);
+$all = [
+    $named(new Fisharebest\Webtrees\Module\GoogleMaps(), 'google-maps'),
+    $named(new Fisharebest\Webtrees\Module\HereMaps(), 'here-maps'),
+    $esri, $osm, $gazetteers[0],
+    $reports('Maps', [
+        ['service_id' => 'google', 'name' => 'Google™ maps', 'url' => 'https://maps.google.com', 'country' => 'United States', 'group' => 'other', 'description' => 'Google use'],
+        ['service_id' => 'here', 'name' => 'Here maps', 'url' => 'https://www.here.com', 'country' => 'Netherlands'],
+        ['service_id' => 'esri-arcgis', 'name' => 'Esri/ArcGIS', 'url' => 'https://www.esri.com', 'country' => 'United States'],
+        ['service_id' => 'osm', 'name' => 'OpenStreetMap™', 'url' => 'https://openstreetmap.org', 'country' => 'United Kingdom'],
+        ['service_id' => 'nominatim', 'name' => 'Nominatim / OpenStreetMap', 'url' => 'https://nominatim.openstreetmap.org/', 'country' => 'United Kingdom'],
+        ['service_id' => 'geo', 'name' => 'GeoNames', 'url' => 'https://www.geonames.org/', 'country' => 'International'],
+        ['service_id' => 'factgrid', 'name' => 'FactGrid', 'url' => 'https://database.factgrid.de/', 'country' => 'Germany'],
+    ]),
+    $reports('DNA', [
+        ['service_id' => 'github', 'name' => 'GitHub', 'url' => 'https://github.com/YFullTeam', 'country' => 'United States', 'description' => 'Haplogroup trees', 'data' => ['Server request']],
+        ['name' => 'FactGrid', 'url' => 'https://database.factgrid.de', 'country' => 'Germany'],
+    ]),
+];
+[$mapServices] = $maps($all);
+$check(array_column($mapServices, 'name') === ['Esri/ArcGIS', 'Google™ maps', 'Here maps', 'OpenStreetMap', 'OpenStreetMap Deutschland', 'OpenStreetMap France'], 'Merge map services reported with other IDs and URLs');
+$check($mapServices[1]['urls'] === ['https://www.google.com/maps'] && count($mapServices[1]['usages']) === 1, 'Prefer the known URL and keep the reported use');
+[$geo] = $maps($all, '', 'place-search');
+$check(count($geo) === 1 && $geo[0]['countries'] === ['Switzerland'], 'Drop a placeholder if the country is known');
+[$other] = $maps($all, '', '');
+$check(array_column($other, 'name') === ['FactGrid', 'GitHub', 'Nominatim / OpenStreetMap', 'webtrees update server'], 'List every other service once and keep distinct services apart');
+$check($other[0]['urls'] === ['https://database.factgrid.de/'], 'List equivalent URLs once');
+$otherHtml = $renderServices([...$other, ...$mapServices]);
+$check(substr_count($otherHtml, 'webtrees may contact GitHub') === 1 && substr_count($otherHtml, 'Haplogroup trees') === 1 && str_contains($otherHtml, '<li>IP address of the web server</li>'), 'Describe GitHub once with its own data and the use by modules');
+$check(preg_match('/This may apply.*?<\/p>/s', $otherHtml, $transfer) === 1 && str_contains($transfer[0], '<strong>Esri/ArcGIS</strong>, <strong>GitHub</strong>, <strong>Google™ maps</strong>, <strong>Nominatim / OpenStreetMap</strong>, <strong>OpenStreetMap</strong>.'), 'List each third-country service once');
+
 $reporting = $named(new PrivacyTestMap(['third_party_services' => [
     'name' => 'Reported', 'url' => 'https://reported.example/', 'group' => 'map', 'operator' => 'Example e.V.', 'host' => ['a.example', 'b.example'],
 ]]), 'Reporting map');

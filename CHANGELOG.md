@@ -2,13 +2,26 @@
 
 ## Next release
 
-* The privacy policy names the three operators behind the map layers of the OpenStreetMap module separately: OpenStreetMap Foundation, FOSSGIS e.V., and OpenStreetMap France (#184).
-* The list of third-party services shows the operator and the contacted servers where known; other modules can report them using the new optional fields `operator` and `host` of the `privacyNotices()` contract (#184).
-* Enabled map modules with an unknown provider are listed by their title instead of being omitted; the settings page names them so that the missing details can be added (#187).
+Third-party services in the privacy policy:
+
+* The three operators behind the map layers of the OpenStreetMap module are named separately: OpenStreetMap Foundation, FOSSGIS e.V., and OpenStreetMap France (#184).
+* The operator and the contacted servers are shown where known (#184).
+* A new introduction explains that map data is transferred only when a page with a map is opened, and only to the provider of the selected map (#185).
+* Embedded maps and links to maps are described separately (#188).
+* Enabled place-search modules such as GeoNames and openrouteservice are listed, with the explanation that the web server sends the query (#189).
+* Enabled map and place-search modules with an unknown provider are listed by their title. The settings page names them, so that the administrator can add the URL and country (#187, #189).
+* The list of services is sorted alphabetically by name.
+* A service that is reported by several modules with different IDs or slightly different URLs is listed only once, in the table as well as among the third-country transfers. The data transferred by webtrees itself is stated separately from the use by other modules.
+* Esri and ArcGIS are listed as one service, whichever of the two URLs is reported or configured.
+* For each service listed by the module itself, the privacy policy states whether the IP address of the visitor or of the web server is transferred (#186).
+
+For module developers:
+
+* The `privacyNotices()` contract accepts the optional fields `operator` and `host` and the group `place-search`; see `docs/privacy-notices-contract.md` (#184, #189).
+
+Release package:
+
 * Reduced the size of the release package from 13 MB to less than 1 MB; the README loads its screenshots from GitHub.
-* The privacy policy explains that map data is transferred only when a page with a map is opened, and only to the provider of the selected map (#185).
-* The privacy policy states for each service listed by the module itself whether the IP address of the visitor or of the web server is transferred (#186).
-* The privacy policy distinguishes between embedded maps and links to maps (#188).
 
 ## 2.2.6.13 - 2026-12-31
 

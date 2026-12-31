@@ -62,16 +62,23 @@ supplying module:
 | `privacy_url` | no | string | URL of the provider's privacy information. |
 | `description` | no | string | Plain-text explanation of when and why the module uses the service. |
 | `data` | no | list of strings | Plain-text categories of data transmitted or processed. |
-| `group` | no | string | Presentation hint. Currently `map` and `transcription` receive specialized presentation; omit it for a general service. |
+| `group` | no | string | Presentation hint. Currently `map`, `place-search` (queries sent by the web server), and `transcription` receive specialized presentation; omit it for a general service. |
 
 `name` and `url` must both contain non-whitespace text. Otherwise
 `hh_legal_notice` ignores the complete service entry. Empty optional strings and
 empty `data` entries are removed or treated as absent.
 
-Services with the same non-empty `service_id` are consolidated. Without a
-`service_id`, an exact normalized `url` match is used as a compatibility
-fallback. Similar names or related domains are not merged heuristically,
-because that could combine distinct services accidentally.
+Services with the same non-empty `service_id` are consolidated. Services with
+the same `url` are consolidated if at least one of them has no `service_id`, or
+if their names are equal as well. The comparison ignores the scheme, a leading
+`www.` and a trailing slash of the URL, and letter case and trademark signs of
+the name. Similar names or related domains are not merged heuristically, because
+that could combine distinct services accidentally.
+
+A service that `hh_legal_notice` lists itself, for example GitHub or an enabled
+webtrees map provider, is also recognised by its name alone. Its name, URL,
+privacy URL and group take precedence over those of the report. A placeholder
+such as "International" is dropped if an actual country is known.
 
 GOV uses the canonical `service_id` `gov`, name `GOV`, service URL
 `https://gov.genealogy.net/` and privacy URL
@@ -85,9 +92,14 @@ Consolidation never discards a later module report. The generated privacy
 policy lists every supplying module together with its specific description and
 data categories. Distinct descriptions and data categories are retained;
 duplicates are removed. Conflicting non-empty names, URLs, operators, hosts,
-countries, or privacy URLs are retained as lists. If any reported country is outside the
-European Union, the consolidated service is treated conservatively as a
-possible third-country transfer.
+countries, or privacy URLs are retained as lists. If any reported country is
+outside the European Economic Area, the consolidated service is treated
+conservatively as a possible third-country transfer.
+
+Esri uses the canonical `service_id` `esri`, name `Esri/ArcGIS` and service URL
+`https://www.arcgis.com/`. Reports whose URL belongs to `esri.com`, `arcgis.com`
+or `arcgisonline.com` are consolidated with it, unless they use a different
+explicit `service_id`.
 
 The Wikimedia family is a deliberate special case. Reports for Wikimedia,
 Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
@@ -95,11 +107,13 @@ Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
 (Wikidata and Wikipedia)`. They use the single privacy notice
 `https://foundation.wikimedia.org/wiki/Policy:Privacy_policy`.
 
-Enabled map modules (`ModuleMapProviderInterface`, `ModuleMapLinkInterface`) that
+Enabled map and place-search modules (`ModuleMapProviderInterface`,
+`ModuleMapLinkInterface`, `ModuleMapAutocompleteInterface`) that
 `hh_legal_notice` does not know are listed by their title, with the hosts of
-their tile layers but without URL and country. A map module that reports at least
-one third-party service through `privacyNotices()` is represented by its own
-report instead.
+their tile layers but without URL and country. If such a module reports at least
+one third-party service through `privacyNotices()`, it is represented by its own
+report instead. That report should therefore cover every service the module uses,
+and its `description` should state whether maps are embedded or only linked.
 
 The `country` value is used to determine whether a service may involve a
 third-country transfer when EU data-protection law applies. It should describe

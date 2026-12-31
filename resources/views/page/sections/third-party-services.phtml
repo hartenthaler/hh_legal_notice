@@ -33,6 +33,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
             </p>
         <?php endif ?>
 
+        <?php $thirdPartyServices = array_map(static fn (array $service): array => $service + ['own_data' => ($service['usages'] ?? []) === [] ? ($service['data'] ?? []) : []], $thirdPartyServices) ?>
         <?php if (count($thirdPartyServices) > 0) : ?>
             <p><?= I18N::translate('This website uses additional third-party services.') ?></p>
 
@@ -99,12 +100,11 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                 <?php elseif (($service['name'] ?? '') === 'GitHub') : ?>
                                     <?= I18N::translate('webtrees may contact GitHub to check whether a newer version of a custom module is available.') ?>
                                 <?php endif ?>
-                                <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
-                                <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
+                                <?php if (count($service['own_data']) > 0) : ?>
                                     <br>
                                     <?= I18N::translate('Data that may be processed by this service:') ?>
                                     <ul>
-                                        <?php foreach ($service['data'] as $dataCategory) : ?>
+                                        <?php foreach ($service['own_data'] as $dataCategory) : ?>
                                             <?php $dataCategoryLabel = match ($dataCategory) {
                                                 'IP addresses' => I18N::translate('IP addresses'),
                                                 'IP address of the visitor' => I18N::translate('IP address of the visitor'),
@@ -122,6 +122,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                         <?php endforeach ?>
                                     </ul>
                                 <?php endif ?>
+                                <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
                                 <?php foreach (($service['privacy_urls'] ?? []) as $privacyUrl) : ?>
                                     <br><?= I18N::translate('Privacy notice:') ?>
                                     <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
@@ -155,12 +156,11 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                             <?php if (in_array('linked', $service['map_usages'] ?? [], true)) : ?>
                                 <?= I18N::translate('This website contains links to maps from %s. Your browser connects to the provider only when you click such a link. In doing so, it transmits your IP address and the coordinates of the selected place.', e($service['name'])) ?>
                             <?php endif ?>
-                            <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
-                            <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
+                            <?php if (count($service['own_data']) > 0) : ?>
                                 <br>
                                 <?= I18N::translate('Data that may be processed by this service:') ?>
                                 <ul>
-                                    <?php foreach ($service['data'] as $dataCategory) : ?>
+                                    <?php foreach ($service['own_data'] as $dataCategory) : ?>
                                         <?php $dataCategoryLabel = match ($dataCategory) {
                                             'IP addresses' => I18N::translate('IP addresses'),
                                             'IP address of the visitor' => I18N::translate('IP address of the visitor'),
@@ -174,9 +174,56 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                     <?php endforeach ?>
                                 </ul>
                             <?php endif ?>
+                            <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
                             <?php foreach (($service['privacy_urls'] ?? []) as $privacyUrl) : ?>
                                 <br><?= I18N::translate('Privacy notice:') ?>
                                 <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
+                            <?php endforeach ?>
+                            <?php foreach (($service['info_urls'] ?? []) as $infoUrl) : ?>
+                                <br><?= I18N::translate('Information from the provider:') ?>
+                                <a href="<?= e($infoUrl) ?>"><?= e($infoUrl) ?></a>
+                            <?php endforeach ?>
+                        </li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+
+            <?php $placeSearchProviders = array_filter($thirdPartyServices, static fn (array $service): bool => ($service['group'] ?? '') === 'place-search') ?>
+            <?php if (count($placeSearchProviders) > 0) : ?>
+                <h5><?= I18N::translate('Place search') ?></h5>
+
+                <p>
+                    <?= I18N::translate('When place names are edited, this website may query external gazetteers. In doing so, the web server transmits the search text entered to the provider.') ?>
+                    <?= I18N::translate('Your IP address is not transmitted.') ?>
+                </p>
+
+                <ul>
+                    <?php foreach ($placeSearchProviders as $service) : ?>
+                        <li>
+                            <strong><?= e($service['name']) ?></strong>
+                            <?php if (count($service['own_data']) > 0) : ?>
+                                <br>
+                                <?= I18N::translate('Data that may be processed by this service:') ?>
+                                <ul>
+                                    <?php foreach ($service['own_data'] as $dataCategory) : ?>
+                                        <?php $dataCategoryLabel = match ($dataCategory) {
+                                            'IP address of the web server' => I18N::translate('IP address of the web server'),
+                                            'Search text entered for a place' => I18N::translate('Search text entered for a place'),
+                                            'Access identifier of this website' => I18N::translate('Access identifier of this website'),
+                                            default => I18N::translate($dataCategory),
+                                        } ?>
+                                        <li><?= e($dataCategoryLabel) ?></li>
+                                    <?php endforeach ?>
+                                </ul>
+                            <?php endif ?>
+                            <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
+                            <?php foreach (($service['privacy_urls'] ?? []) as $privacyUrl) : ?>
+                                <br><?= I18N::translate('Privacy notice:') ?>
+                                <a href="<?= e($privacyUrl) ?>"><?= e($privacyUrl) ?></a>
+                            <?php endforeach ?>
+                            <?php foreach (($service['info_urls'] ?? []) as $infoUrl) : ?>
+                                <br><?= I18N::translate('Information from the provider:') ?>
+                                <a href="<?= e($infoUrl) ?>"><?= e($infoUrl) ?></a>
                             <?php endforeach ?>
                         </li>
                     <?php endforeach ?>
@@ -197,11 +244,11 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                         <li>
                             <strong><?= e($provider['name'] ?? '') ?></strong>
                             <?= view($moduleName . '::page/sections/service-usages', ['service' => $provider]) ?>
-                            <?php if (count($provider['data'] ?? []) > 0 && count($provider['usages'] ?? []) === 0) : ?>
+                            <?php if (count($provider['own_data']) > 0) : ?>
                                 <br>
                                 <?= I18N::translate('Data that may be exchanged:') ?>
                                 <ul>
-                                    <?php foreach ($provider['data'] as $dataCategory) : ?>
+                                    <?php foreach ($provider['own_data'] as $dataCategory) : ?>
                                         <li><?= e($dataCategory) ?></li>
                                     <?php endforeach ?>
                                 </ul>
@@ -211,7 +258,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                 </ul>
             <?php endif ?>
 
-            <?php $otherThirdPartyServicesWithData = array_filter($thirdPartyServicesWithData, static fn (array $service): bool => !in_array(($service['name'] ?? ''), $webtreesCoreServiceNames, true) && !in_array(($service['group'] ?? ''), ['map', 'transcription'], true)) ?>
+            <?php $otherThirdPartyServicesWithData = array_filter($thirdPartyServicesWithData, static fn (array $service): bool => !in_array(($service['name'] ?? ''), $webtreesCoreServiceNames, true) && !in_array(($service['group'] ?? ''), ['map', 'place-search', 'transcription'], true)) ?>
             <?php if (count($otherThirdPartyServicesWithData) > 0) : ?>
                 <h5><?= I18N::translate('Additional third-party service details') ?></h5>
 
@@ -228,11 +275,11 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                 <?php endforeach ?>
                             <?php endif ?>
                             <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
-                            <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
+                            <?php if (count($service['own_data']) > 0) : ?>
                                 <br>
                                 <?= I18N::translate('Data that may be processed by this service:') ?>
                                 <ul>
-                                    <?php foreach ($service['data'] as $dataCategory) : ?>
+                                    <?php foreach ($service['own_data'] as $dataCategory) : ?>
                                         <?php $dataCategoryLabel = match ($dataCategory) {
                                             'IP addresses' => I18N::translate('IP addresses'),
                                             'IP address of the visitor' => I18N::translate('IP address of the visitor'),
@@ -265,7 +312,8 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
             [...$thirdPartyServices, ...$trackingServices],
             static fn (array $service): bool => (bool) ($service['thirdCountryTransfer'] ?? false)
         ) ?>
-        <?php usort($thirdCountryTransferServices, static fn (array $a, array $b): int => strnatcasecmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? ''))) ?>
+        <?php $thirdCountryTransferNames = array_unique(array_map(static fn (array $service): string => (string) ($service['name'] ?? ''), $thirdCountryTransferServices)) ?>
+        <?php usort($thirdCountryTransferNames, I18N::comparator()) ?>
         <?php if ($useEuPrivacyLaw && count($thirdCountryTransferServices) > 0) : ?>
             <h5><?= I18N::translate('Data transfer to third countries') ?></h5>
 
@@ -276,9 +324,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
 
             <p>
                 <?= I18N::translate('This may apply to the following services:') ?>
-                <?php foreach (array_values($thirdCountryTransferServices) as $index => $service) : ?>
-                    <?= $index > 0 ? ', ' : '' ?><strong><?= e($service['name'] ?? '') ?></strong><?= $index === count($thirdCountryTransferServices) - 1 ? '.' : '' ?>
-                <?php endforeach ?>
+                <?= implode(', ', array_map(static fn (string $name): string => '<strong>' . e($name) . '</strong>', $thirdCountryTransferNames)) ?>.
             </p>
         <?php endif ?>
     <?php endif ?>
