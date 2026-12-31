@@ -149,6 +149,12 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                         <?php endif ?>
                         <li>
                             <strong><?= e($service['name']) ?></strong>
+                            <?php if (in_array('embedded', $service['map_usages'] ?? [], true)) : ?>
+                                <?= I18N::translate('Maps from %s can be displayed on this website.', e($service['name'])) ?>
+                            <?php endif ?>
+                            <?php if (in_array('linked', $service['map_usages'] ?? [], true)) : ?>
+                                <?= I18N::translate('This website contains links to maps from %s. Your browser connects to the provider only when you click such a link. In doing so, it transmits your IP address and the coordinates of the selected place.', e($service['name'])) ?>
+                            <?php endif ?>
                             <?= view($moduleName . '::page/sections/service-usages', ['service' => $service]) ?>
                             <?php if (count($service['data'] ?? []) > 0 && count($service['usages'] ?? []) === 0) : ?>
                                 <br>
@@ -161,6 +167,7 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                                             'IP address of the web server' => I18N::translate('IP address of the web server'),
                                             'Location data shown on maps' => I18N::translate('Location data shown on maps'),
                                             'Map display settings' => I18N::translate('Map display settings'),
+                                            'Coordinates of the selected place' => I18N::translate('Coordinates of the selected place'),
                                             default => I18N::translate($dataCategory),
                                         } ?>
                                         <li><?= e($dataCategoryLabel) ?></li>

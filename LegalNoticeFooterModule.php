@@ -194,6 +194,15 @@ class LegalNoticeFooterModule extends AbstractModule
 
     private const UNKNOWN_MAP_SERVICE_PREFIX = 'map-module:';
 
+    private const MAP_USAGE_EMBEDDED = 'embedded';
+    private const MAP_USAGE_LINKED = 'linked';
+
+    // Data transferred when a visitor clicks a map link.
+    private const MAP_LINK_DATA = [
+        'IP address of the visitor',
+        'Coordinates of the selected place',
+    ];
+
     private const OPENSTREETMAP_SERVICE = [
         'name' => 'OpenStreetMap',
         'url' => 'https://www.openstreetmap.org/',
@@ -1842,7 +1851,10 @@ class LegalNoticeFooterModule extends AbstractModule
 
         foreach ([ModuleMapProviderInterface::class, ModuleMapLinkInterface::class] as $interface) {
             foreach ($this->modulesByComponent($interface, $tree, $user) as $module) {
-                $services = [...$services, ...$this->mapServicesOfModule($module)];
+                $services = [
+                    ...$services,
+                    ...$this->mapServicesOfModule($module, $interface === ModuleMapProviderInterface::class),
+                ];
             }
         }
 
@@ -1852,18 +1864,22 @@ class LegalNoticeFooterModule extends AbstractModule
     /**
      * Services used by a map provider or map link module. Unknown modules are
      * listed by their title, unless they report their services themselves.
+     * A module can embed maps, link to maps, or both.
      *
      * @return list<array<string,mixed>>
      */
-    private function mapServicesOfModule(ModuleInterface $module): array
+    private function mapServicesOfModule(ModuleInterface $module, bool $embedded): array
     {
+        $usage = $embedded
+            ? ['map_usages' => [self::MAP_USAGE_EMBEDDED]]
+            : ['map_usages' => [self::MAP_USAGE_LINKED], 'data' => self::MAP_LINK_DATA];
         $title = $this->plainModuleTitle($module);
-        $hosts = $module instanceof ModuleMapProviderInterface ? $this->tileServerHosts($module) : [];
+        $hosts = $embedded && $module instanceof ModuleMapProviderInterface ? $this->tileServerHosts($module) : [];
         $services = $this->knownMapServices($module->name(), $title);
 
         if ($services !== []) {
             return array_map(
-                static fn (array $service): array => self::withTileServerHosts($service, $hosts),
+                static fn (array $service): array => $usage + self::withTileServerHosts($service, $hosts),
                 $services
             );
         }
@@ -1872,7 +1888,7 @@ class LegalNoticeFooterModule extends AbstractModule
             return [];
         }
 
-        $service = [
+        $service = $usage + [
             'service_id' => self::UNKNOWN_MAP_SERVICE_PREFIX . $module->name(),
             'name' => $title,
             'url' => '',
@@ -2120,6 +2136,7 @@ class LegalNoticeFooterModule extends AbstractModule
             (string) ($service['description'] ?? ''),
         ]);
         $service['data'] = $this->uniqueNonEmptyStrings($service['data'] ?? []);
+        $service['map_usages'] = $this->uniqueNonEmptyStrings($service['map_usages'] ?? []);
         $service['usages'] = $this->uniqueThirdPartyServiceUsages($service['usages'] ?? []);
 
         return $service;
@@ -2149,7 +2166,7 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     private function mergeThirdPartyService(array $left, array $right): array
     {
-        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'descriptions', 'data'] as $field) {
+        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'descriptions', 'data', 'map_usages'] as $field) {
             $left[$field] = $this->uniqueNonEmptyStrings([
                 $left[$field] ?? [],
                 $right[$field] ?? [],

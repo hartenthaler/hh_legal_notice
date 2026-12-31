@@ -245,7 +245,15 @@ $osmHtml = $renderServices($services);
 $check(str_contains($osmHtml, 'Operator: FOSSGIS e.V.') && str_contains($osmHtml, 'tile.openstreetmap.fr'), 'Render operator and server');
 $check(substr_count($osmHtml, 'only when you open a page containing a map') === 1, 'Explain the transfer once for all map providers');
 [$services] = $maps([$osmLink]);
-$check(!str_contains($renderServices($services, false), 'Your browser loads the maps'), 'Do not claim embedded maps if there are only map links');
+$linkHtml = $renderServices($services, false);
+$check(!str_contains($linkHtml, 'Your browser loads the maps') && !str_contains($linkHtml, 'can be displayed') && !str_contains($linkHtml, 'Map display settings'), 'Do not claim embedded maps if there are only map links');
+$check(substr_count($linkHtml, 'contains links to maps from OpenStreetMap') === 1 && str_contains($linkHtml, '<li>Coordinates of the selected place</li>'), 'Describe a map link');
+$check(substr_count($osmHtml, 'contains links to maps from') === 1 && substr_count($osmHtml, 'can be displayed on this website') === 3, 'Describe both usages in one entry');
+$bothModule = $named(new class ([]) extends PrivacyTestMap implements ModuleMapLinkInterface {
+    public function mapLink(Fisharebest\Webtrees\Fact $fact): string { return ''; }
+}, 'Both');
+[$services] = $maps([$bothModule]);
+$check(count($services) === 1 && $services[0]['map_usages'] === ['embedded', 'linked'], 'Merge both usages of one unknown module');
 $check(count($services) === 1 && $services[0]['hosts'] === [], 'A map link does not contact tile servers');
 
 // Without an API key, the core module throws an exception.
