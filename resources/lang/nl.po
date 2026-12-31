@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Legal Notice for webtrees 2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-27 09:45+0200\n"
-"PO-Revision-Date: 2026-12-24 10:07+0100\n"
+"PO-Revision-Date: 2026-12-31 19:05+0100\n"
 "Last-Translator: TheDutchJewel <thedutchjewel@gmail.com>\n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -2075,18 +2075,6 @@ msgstr "niet gespecificeerd"
 msgid "Map service providers"
 msgstr "Providers van kaartdiensten"
 
-#, php-format
-msgid ""
-"This website may embed maps from %s. The map content is loaded from servers "
-"of this provider, and the provider may process data such as IP addresses, "
-"displayed location data, and selected map settings to provide and cache the "
-"map functions."
-msgstr ""
-"Deze website kan kaarten van %s insluiten. De kaartinhoud wordt geladen "
-"vanaf servers van deze provider, en de provider kan daarbij gegevens zoals "
-"IP-adressen, weergegeven locatiegegevens en geselecteerde kaartinstellingen "
-"verwerken om de kaartfuncties beschikbaar te stellen en te cachen."
-
 msgid "Data that may be processed by this service:"
 msgstr "Gegevens die door deze dienst kunnen worden verwerkt:"
 
@@ -2988,3 +2976,96 @@ msgstr "Module:"
 #: resources/views/page/sections/personal-data-usages.phtml
 msgid "Data stored or processed:"
 msgstr "Opgeslagen of verwerkte gegevens:"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Operator:"
+msgstr "Beheerder:"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Server:"
+msgstr "Server:"
+
+#: resources/views/settings.phtml
+msgid ""
+"The provider of the following modules is unknown, so the privacy policy "
+"lists them without URL and country. To complete the details, add a line "
+"above that uses the title of the module as the name:"
+msgstr ""
+"De aanbieder van de volgende modules is onbekend, daarom worden ze in het "
+"privacybeleid zonder URL en land vermeld. Om de gegevens aan te vullen, "
+"voegt u hierboven een regel toe waarin de titel van de module als naam wordt "
+"gebruikt:"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid ""
+"Your browser loads the maps directly from the servers of the map provider. "
+"In doing so, it transmits your IP address and the map section displayed."
+msgstr ""
+"Uw browser laadt de kaarten rechtstreeks vanaf de servers van de "
+"kaartaanbieder. Daarbij worden uw IP-adres en het weergegeven kaartgedeelte "
+"verzonden."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid ""
+"This happens only when you open a page containing a map, and only to the "
+"provider of the map that is currently selected."
+msgstr ""
+"Dit gebeurt alleen wanneer u een pagina met een kaart opent en alleen naar "
+"de aanbieder van de momenteel geselecteerde kaart."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the visitor"
+msgstr "IP-adres van de bezoeker"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the web server"
+msgstr "IP-adres van de webserver"
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid "Maps from %s can be displayed on this website."
+msgstr "Op deze website kunnen kaarten van %s worden weergegeven."
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid ""
+"This website contains links to maps from %s. Your browser connects to the "
+"provider only when you click such a link. In doing so, it transmits your IP "
+"address and the coordinates of the selected place."
+msgstr ""
+"Deze website bevat links naar kaarten van %s. Uw browser maakt alleen "
+"verbinding met de aanbieder wanneer u op een dergelijke link klikt. Daarbij "
+"worden uw IP-adres en de coördinaten van de geselecteerde plaats verzonden."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Coordinates of the selected place"
+msgstr "Coördinaten van de geselecteerde plaats"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Place search"
+msgstr "Plaatsen zoeken"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid ""
+"When place names are edited, this website may query external gazetteers. In "
+"doing so, the web server transmits the search text entered to the provider."
+msgstr ""
+"Bij het bewerken van plaatsnamen kan deze website externe "
+"plaatsnamenregisters raadplegen. Daarbij verzendt de webserver de ingevoerde "
+"zoektekst naar de aanbieder."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Your IP address is not transmitted."
+msgstr "Uw IP-adres wordt niet verzonden."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Search text entered for a place"
+msgstr "Ingevoerde zoektekst voor een plaats"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Access identifier of this website"
+msgstr "Toegangs-id van deze website"
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Information from the provider:"
+msgstr "Informatie van de aanbieder:"
