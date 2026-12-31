@@ -56,6 +56,8 @@ supplying module:
 | `service_id` | no | string | Stable provider identity used to merge reports from several modules, for example `wikimedia-foundation`. |
 | `name` | yes | string | Human-readable service or provider name. |
 | `url` | yes | string | Canonical service URL. It also identifies duplicate entries. |
+| `operator` | no | string or list of strings | Organization that runs the service, for example `OpenStreetMap Foundation`. |
+| `host` | no | string or list of strings | Host names contacted, for example `tile.openstreetmap.org`. Use `*` for a variable subdomain. |
 | `country` | no | string | Country in which the service is provided, preferably a core-translatable English country name such as `Germany` or `United States`. |
 | `privacy_url` | no | string | URL of the provider's privacy information. |
 | `description` | no | string | Plain-text explanation of when and why the module uses the service. |
@@ -82,8 +84,8 @@ not folded into this exception.
 Consolidation never discards a later module report. The generated privacy
 policy lists every supplying module together with its specific description and
 data categories. Distinct descriptions and data categories are retained;
-duplicates are removed. Conflicting non-empty names, URLs, countries, or
-privacy URLs are retained as lists. If any reported country is outside the
+duplicates are removed. Conflicting non-empty names, URLs, operators, hosts,
+countries, or privacy URLs are retained as lists. If any reported country is outside the
 European Union, the consolidated service is treated conservatively as a
 possible third-country transfer.
 
@@ -92,6 +94,12 @@ Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
 `service_id` `wikimedia-foundation` and the display name `Wikimedia Foundation
 (Wikidata and Wikipedia)`. They use the single privacy notice
 `https://foundation.wikimedia.org/wiki/Policy:Privacy_policy`.
+
+Enabled map modules (`ModuleMapProviderInterface`, `ModuleMapLinkInterface`) that
+`hh_legal_notice` does not know are listed by their title, with the hosts of
+their tile layers but without URL and country. A map module that reports at least
+one third-party service through `privacyNotices()` is represented by its own
+report instead.
 
 The `country` value is used to determine whether a service may involve a
 third-country transfer when EU data-protection law applies. It should describe

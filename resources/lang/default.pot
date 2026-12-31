@@ -2118,3 +2118,15 @@ msgstr ""
 #: resources/views/page/sections/personal-data-usages.phtml
 msgid "Data stored or processed:"
 msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Operator:"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Server:"
+msgstr ""
+
+#: resources/views/settings.phtml
+msgid "The provider of the following map modules is unknown, so the privacy policy lists them without URL and country. To complete the details, add a line above that uses the title of the module as the name:"
+msgstr ""

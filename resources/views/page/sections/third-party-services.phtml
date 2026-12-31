@@ -51,8 +51,17 @@ use Hartenthaler\Webtrees\Module\LegalNotice\Internationalization\MoreI18N;
                             <?php foreach (($service['names'] ?? [$service['name']]) as $index => $name) : ?>
                                 <?= $index > 0 ? '<br>' : '' ?><strong><?= e($name) ?></strong>
                             <?php endforeach ?>
+                            <?php if (($service['operators'] ?? []) !== []) : ?>
+                                <br><?= I18N::translate('Operator:') ?> <?= e(implode(', ', $service['operators'])) ?>
+                            <?php endif ?>
+                            <?php if (($service['hosts'] ?? []) !== []) : ?>
+                                <br><?= I18N::translate('Server:') ?> <span dir="ltr"><?= e(implode(', ', $service['hosts'])) ?></span>
+                            <?php endif ?>
                         </td>
                         <td>
+                            <?php if (($service['urls'] ?? [$service['url']]) === []) : ?>
+                                <?= I18N::translate('not specified') ?>
+                            <?php endif ?>
                             <?php foreach (($service['urls'] ?? [$service['url']]) as $index => $url) : ?>
                                 <?= $index > 0 ? '<br>' : '' ?><a href="<?= e($url) ?>"><?= e($url) ?></a>
                             <?php endforeach ?>

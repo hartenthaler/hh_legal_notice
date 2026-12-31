@@ -43,6 +43,7 @@ declare(strict_types=1);
 
 namespace Hartenthaler\Webtrees\Module\LegalNotice;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
@@ -54,6 +55,7 @@ use Fisharebest\Webtrees\Module\ModuleFooterTrait;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigTrait;
+use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
 use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
 use Fisharebest\Webtrees\Registry;
@@ -190,9 +192,12 @@ class LegalNoticeFooterModule extends AbstractModule
         ],
     ];
 
+    private const UNKNOWN_MAP_SERVICE_PREFIX = 'map-module:';
+
     private const OPENSTREETMAP_SERVICE = [
         'name' => 'OpenStreetMap',
         'url' => 'https://www.openstreetmap.org/',
+        'operator' => 'OpenStreetMap Foundation',
         'country' => 'United Kingdom',
         'privacy_url' => 'https://osmfoundation.org/wiki/Privacy_Policy',
         'group' => 'map',
@@ -203,6 +208,37 @@ class LegalNoticeFooterModule extends AbstractModule
         ],
     ];
 
+    private const OPENSTREETMAP_GERMANY_SERVICE = [
+        'name' => 'OpenStreetMap Deutschland',
+        'url' => 'https://www.openstreetmap.de/',
+        'operator' => 'FOSSGIS e.V.',
+        'country' => 'Germany',
+        'privacy_url' => 'https://www.openstreetmap.de/impressum/datenschutz/',
+        'group' => 'map',
+        'data' => [
+            'IP addresses',
+            'Location data shown on maps',
+            'Map display settings',
+        ],
+    ];
+
+    private const OPENSTREETMAP_FRANCE_SERVICE = [
+        'name' => 'OpenStreetMap France',
+        'url' => 'https://www.openstreetmap.fr/',
+        'operator' => 'OpenStreetMap France',
+        'country' => 'France',
+        'group' => 'map',
+        'data' => [
+            'IP addresses',
+            'Location data shown on maps',
+            'Map display settings',
+        ],
+    ];
+
+    /**
+     * Known map services. A module whose map layers are served by several
+     * operators has a list of services; "host" assigns the tile servers to them.
+     */
     private const MAP_SERVICES_BY_MODULE = [
         'bing-maps' => [
             'name' => 'Bing™ maps',
@@ -288,7 +324,11 @@ class LegalNoticeFooterModule extends AbstractModule
                 'Map display settings',
             ],
         ],
-        'openstreetmap' => self::OPENSTREETMAP_SERVICE,
+        'openstreetmap' => [
+            ['host' => 'tile.openstreetmap.org'] + self::OPENSTREETMAP_SERVICE,
+            ['host' => 'tile.openstreetmap.de'] + self::OPENSTREETMAP_GERMANY_SERVICE,
+            ['host' => 'tile.openstreetmap.fr'] + self::OPENSTREETMAP_FRANCE_SERVICE,
+        ],
         'map-link-openstreetmap' => self::OPENSTREETMAP_SERVICE,
         '_webtrees-lantmateriet_' => [
             'name' => 'Lantmäteriet',
@@ -662,6 +702,7 @@ class LegalNoticeFooterModule extends AbstractModule
         $response['researchTypePrompts'] = $this->researchTypePrompts();
         $response['researchTypeDetailPreferences'] = $this->researchTypeDetailPreferences();
         $response['researchPurposeTreeSummaries'] = $this->researchPurposeTreeSummaries();
+        $response['incompleteMapServices'] = $this->incompleteMapServiceNames();
 
         $preferences = $this->listOfPreferences();
         foreach ($preferences as $preference) {
@@ -1798,19 +1839,9 @@ class LegalNoticeFooterModule extends AbstractModule
     {
         $services = [];
 
-        foreach ($this->modulesByComponent(ModuleMapProviderInterface::class, $tree, $user) as $module) {
-            $service = $this->mapThirdPartyService($module->name(), $module->title());
-
-            if ($service !== null) {
-                $services[] = $service;
-            }
-        }
-
-        foreach ($this->modulesByComponent(ModuleMapLinkInterface::class, $tree, $user) as $module) {
-            $service = $this->mapThirdPartyService($module->name(), $module->title());
-
-            if ($service !== null) {
-                $services[] = $service;
+        foreach ([ModuleMapProviderInterface::class, ModuleMapLinkInterface::class] as $interface) {
+            foreach ($this->modulesByComponent($interface, $tree, $user) as $module) {
+                $services = [...$services, ...$this->mapServicesOfModule($module)];
             }
         }
 
@@ -1818,23 +1849,174 @@ class LegalNoticeFooterModule extends AbstractModule
     }
 
     /**
-     * @return array<string,mixed>|null
+     * Services used by a map provider or map link module. Unknown modules are
+     * listed by their title, unless they report their services themselves.
+     *
+     * @return list<array<string,mixed>>
      */
-    private function mapThirdPartyService(string $moduleName, string $moduleTitle): ?array
+    private function mapServicesOfModule(ModuleInterface $module): array
     {
-        if (isset(self::MAP_SERVICES_BY_MODULE[$moduleName])) {
-            return self::MAP_SERVICES_BY_MODULE[$moduleName];
+        $title = $this->plainModuleTitle($module);
+        $hosts = $module instanceof ModuleMapProviderInterface ? $this->tileServerHosts($module) : [];
+        $services = $this->knownMapServices($module->name(), $title);
+
+        if ($services !== []) {
+            return array_map(
+                static fn (array $service): array => self::withTileServerHosts($service, $hosts),
+                $services
+            );
         }
 
-        $moduleTitle = preg_replace('/\s+/', ' ', trim($moduleTitle)) ?? '';
+        if ($this->reportsThirdPartyServices($module->name())) {
+            return [];
+        }
 
-        foreach (self::MAP_SERVICES_BY_MODULE as $service) {
-            if ($this->isKnownMapServiceTitle($moduleTitle, (string) $service['name'])) {
-                return $service;
+        $service = [
+            'service_id' => self::UNKNOWN_MAP_SERVICE_PREFIX . $module->name(),
+            'name' => $title,
+            'url' => '',
+            'country' => '',
+            'group' => 'map',
+            'hosts' => $hosts,
+            'data' => self::OPENSTREETMAP_SERVICE['data'],
+        ];
+
+        // The administrator can supply the missing details under the title of the module.
+        foreach ($this->additionalThirdPartyServices() as $additional) {
+            if (mb_strtolower($additional['name']) === mb_strtolower($title)) {
+                return [['service_id' => '', 'url' => $additional['url'], 'country' => $additional['country']] + $service];
             }
         }
 
-        return null;
+        return [$service];
+    }
+
+    /**
+     * @return list<array<string,mixed>>
+     */
+    private function knownMapServices(string $moduleName, string $moduleTitle): array
+    {
+        if (isset(self::MAP_SERVICES_BY_MODULE[$moduleName])) {
+            return self::mapServiceList(self::MAP_SERVICES_BY_MODULE[$moduleName]);
+        }
+
+        foreach (self::MAP_SERVICES_BY_MODULE as $entry) {
+            foreach (self::mapServiceList($entry) as $service) {
+                if ($this->isKnownMapServiceTitle($moduleTitle, (string) $service['name'])) {
+                    unset($service['host']);
+
+                    return [$service];
+                }
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @param array<mixed> $entry one service or a list of services
+     *
+     * @return list<array<string,mixed>>
+     */
+    private static function mapServiceList(array $entry): array
+    {
+        return array_is_list($entry) ? $entry : [$entry];
+    }
+
+    /**
+     * Assign the tile servers of a module to a service. If the service names its
+     * own host, only this host and its subdomains belong to it.
+     *
+     * @param array<string,mixed> $service
+     * @param list<string>        $hosts
+     *
+     * @return array<string,mixed>
+     */
+    private static function withTileServerHosts(array $service, array $hosts): array
+    {
+        $ownHost = (string) ($service['host'] ?? '');
+
+        if ($ownHost !== '') {
+            $hosts = array_values(array_filter(
+                $hosts,
+                static fn (string $host): bool => $host === $ownHost || str_ends_with($host, '.' . $ownHost)
+            ));
+        }
+
+        if ($hosts !== []) {
+            unset($service['host']);
+            $service['hosts'] = $hosts;
+        }
+
+        return $service;
+    }
+
+    /**
+     * Hosts of the tile servers contacted by the browser. A placeholder for the
+     * subdomain is shown as "*". Providers may throw, for example without an API key.
+     *
+     * @return list<string>
+     */
+    private function tileServerHosts(ModuleMapProviderInterface $module): array
+    {
+        $hosts = [];
+
+        try {
+            foreach ($module->leafletJsTileLayers() as $layer) {
+                $url = ((array) $layer)['url'] ?? '';
+
+                if (is_string($url)) {
+                    $hosts[] = strtolower((string) parse_url(str_replace('{s}', '*', $url), PHP_URL_HOST));
+                }
+            }
+        } catch (Throwable) {
+            return [];
+        }
+
+        return $this->uniqueNonEmptyStrings($hosts);
+    }
+
+    /**
+     * Module title as plain text; the module name is used if there is no usable title.
+     */
+    private function plainModuleTitle(ModuleInterface $module): string
+    {
+        try {
+            $title = html_entity_decode(strip_tags($module->title()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        } catch (Throwable) {
+            $title = '';
+        }
+
+        $title = trim(preg_replace('/\s+/u', ' ', $title) ?? '');
+
+        return $title !== '' ? $title : $module->name();
+    }
+
+    /**
+     * Does the module report third-party services using privacyNotices()?
+     */
+    private function reportsThirdPartyServices(string $moduleName): bool
+    {
+        foreach ($this->moduleThirdPartyServices() as $service) {
+            if (in_array($moduleName, array_column($service['usages'], 'module_name'), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Titles of the enabled map modules whose provider is unknown.
+     *
+     * @return list<string>
+     */
+    private function incompleteMapServiceNames(): array
+    {
+        return array_column(array_filter(
+            $this->mapThirdPartyServices(null, Auth::user()),
+            static fn (array $service): bool => str_starts_with((string) ($service['service_id'] ?? ''), self::UNKNOWN_MAP_SERVICE_PREFIX)
+        ), 'name');
     }
 
     private function isKnownMapServiceTitle(string $moduleTitle, string $serviceName): bool
@@ -1924,6 +2106,14 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] ?? [],
             (string) ($service['privacy_url'] ?? ''),
         ]);
+        $service['operators'] = $this->uniqueNonEmptyStrings([
+            $service['operators'] ?? [],
+            $service['operator'] ?? '',
+        ]);
+        $service['hosts'] = $this->uniqueNonEmptyStrings([
+            $service['hosts'] ?? [],
+            $service['host'] ?? '',
+        ]);
         $service['descriptions'] = $this->uniqueNonEmptyStrings([
             $service['descriptions'] ?? [],
             (string) ($service['description'] ?? ''),
@@ -1958,7 +2148,7 @@ class LegalNoticeFooterModule extends AbstractModule
      */
     private function mergeThirdPartyService(array $left, array $right): array
     {
-        foreach (['names', 'urls', 'countries', 'privacy_urls', 'descriptions', 'data'] as $field) {
+        foreach (['names', 'urls', 'operators', 'hosts', 'countries', 'privacy_urls', 'descriptions', 'data'] as $field) {
             $left[$field] = $this->uniqueNonEmptyStrings([
                 $left[$field] ?? [],
                 $right[$field] ?? [],
@@ -2386,6 +2576,8 @@ class LegalNoticeFooterModule extends AbstractModule
             'service_id' => trim((string) ($service['service_id'] ?? '')),
             'name' => $name,
             'url' => $url,
+            'operators' => $this->uniqueNonEmptyStrings($service['operator'] ?? []),
+            'hosts' => $this->uniqueNonEmptyStrings($service['host'] ?? []),
             'country' => trim((string) ($service['country'] ?? '')),
             'privacy_url' => trim((string) ($service['privacy_url'] ?? '')),
             'data' => $data,
