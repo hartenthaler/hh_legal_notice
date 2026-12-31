@@ -3344,3 +3344,17 @@ msgstr "IP-Adresse des Besuchers"
 #: resources/views/page/sections/third-party-services.phtml
 msgid "IP address of the web server"
 msgstr "IP-Adresse des Webservers"
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid "Maps from %s can be displayed on this website."
+msgstr "Auf dieser Website können Karten von %s angezeigt werden."
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid "This website contains links to maps from %s. Your browser connects to the provider only when you click such a link. In doing so, it transmits your IP address and the coordinates of the selected place."
+msgstr "Diese Website enthält Links zu Karten von %s. Erst wenn Sie einen solchen Link anklicken, verbindet sich Ihr Browser mit dem Anbieter. Dabei überträgt er Ihre IP-Adresse und die Koordinaten des ausgewählten Ortes."
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Coordinates of the selected place"
+msgstr "Koordinaten des ausgewählten Ortes"

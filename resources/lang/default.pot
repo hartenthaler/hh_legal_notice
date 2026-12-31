@@ -2141,3 +2141,17 @@ msgstr ""
 #: resources/views/page/sections/third-party-services.phtml
 msgid "IP address of the web server"
 msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid "Maps from %s can be displayed on this website."
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+#, php-format
+msgid "This website contains links to maps from %s. Your browser connects to the provider only when you click such a link. In doing so, it transmits your IP address and the coordinates of the selected place."
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "Coordinates of the selected place"
+msgstr ""
