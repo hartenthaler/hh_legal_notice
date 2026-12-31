@@ -278,7 +278,7 @@ $broken->throwTitle = true;
 $broken->layers = new Error('Broken layers');
 [$services, $incomplete] = $maps([$map, $link, $broken]);
 $check($incomplete === ['Regional map', 'Broken map', 'Regional link'] && count($services) === 3, 'List unknown map modules by title and survive broken modules');
-$check($services[0]['hosts'] === ['*.tiles.example.org'] && $services[0]['thirdCountryTransfer'] === false, 'Read the tile servers of unknown providers without assuming a country');
+$check($services[2]['hosts'] === ['*.tiles.example.org'] && $services[2]['thirdCountryTransfer'] === false, 'Read the tile servers of unknown providers without assuming a country');
 $unknownHtml = $renderServices($services);
 $check(substr_count($unknownHtml, 'not specified') === 6 && !str_contains($unknownHtml, 'href=""'), 'Render missing URL and country without an empty link');
 [$services, $incomplete] = $maps([$map], 'regional MAP | https://example.org/ | Norway');
@@ -301,6 +301,11 @@ $check(array_column($services, 'thirdCountryTransfer') === [true, false, false],
 $placeHtml = $renderServices($services, false);
 $check(substr_count($placeHtml, 'Your IP address is not transmitted.') === 1 && substr_count($placeHtml, '<li>IP address of the web server</li>') === 3 && !str_contains($placeHtml, 'IP address of the visitor'), 'Explain that the web server sends the query');
 $check(!str_contains($osmHtml, 'Place search'), 'Omit the group without a place-search module');
+
+$esri = $named(new Fisharebest\Webtrees\Module\EsriMaps(), 'esri-maps');
+[$services] = $maps([$osm, $esri], "Esri | https://www.esri.com | United States");
+$check(array_column($services, 'name') === ['Esri/ArcGIS', 'OpenStreetMap', 'OpenStreetMap Deutschland', 'OpenStreetMap France'], 'Consolidate Esri and ArcGIS and sort the services by name');
+$check($services[0]['urls'] === ['https://www.arcgis.com/'] && $services[0]['countries'] === ['United States'] && $services[0]['hosts'] === ['server.arcgisonline.com'], 'Use one URL for Esri and keep the tile server');
 
 $reporting = $named(new PrivacyTestMap(['third_party_services' => [
     'name' => 'Reported', 'url' => 'https://reported.example/', 'group' => 'map', 'operator' => 'Example e.V.', 'host' => ['a.example', 'b.example'],

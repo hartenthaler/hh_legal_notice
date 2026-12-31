@@ -1866,9 +1866,13 @@ class LegalNoticeFooterModule extends AbstractModule
             ...$this->additionalThirdPartyServices(),
         ];
 
+        $services = $this->uniqueThirdPartyServices($services);
+        $comparator = I18N::comparator();
+        usort($services, static fn (array $x, array $y): int => $comparator($x['names'][0] ?? '', $y['names'][0] ?? ''));
+
         return array_map(
             fn (array $service): array => $this->withThirdCountryTransferFlag($service),
-            $this->uniqueThirdPartyServices($services)
+            $services
         );
     }
 
@@ -2167,6 +2171,18 @@ class LegalNoticeFooterModule extends AbstractModule
             $service['privacy_urls'] = [$service['privacy_url']];
         }
 
+        if ($this->isEsriService($service)) {
+            $esri = self::MAP_SERVICES_BY_MODULE['esri-maps'];
+            $service['service_id'] = 'esri';
+            $service['name'] = $esri['name'];
+            $service['names'] = [$esri['name']];
+            $service['url'] = $esri['url'];
+            $originalUrl = $esri['url'];
+            $service['urls'] = [$esri['url']];
+            $service['privacy_url'] = $esri['privacy_url'];
+            $service['privacy_urls'] = [$esri['privacy_url']];
+        }
+
         $service['names'] = $this->uniqueNonEmptyStrings([
             $service['names'] ?? [],
             (string) ($service['name'] ?? ''),
@@ -2352,6 +2368,27 @@ class LegalNoticeFooterModule extends AbstractModule
     }
 
     /** @param array<string,mixed> $service */
+    private function isEsriService(array $service): bool
+    {
+        $id = strtolower(trim((string) ($service['service_id'] ?? '')));
+        $host = strtolower((string) parse_url((string) ($service['url'] ?? ''), PHP_URL_HOST));
+
+        if (!in_array($id, ['', 'esri', 'arcgis'], true)) {
+            return false;
+        }
+
+        foreach (['esri.com', 'arcgis.com', 'arcgisonline.com'] as $domain) {
+            if ($host === $domain || str_ends_with($host, '.' . $domain)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string,mixed> $service
+     */
     private function isWikimediaService(array $service): bool
     {
         $serviceId = strtolower(trim((string) ($service['service_id'] ?? '')));

@@ -89,6 +89,11 @@ countries, or privacy URLs are retained as lists. If any reported country is
 outside the European Economic Area, the consolidated service is treated
 conservatively as a possible third-country transfer.
 
+Esri uses the canonical `service_id` `esri`, name `Esri/ArcGIS` and service URL
+`https://www.arcgis.com/`. Reports whose URL belongs to `esri.com`, `arcgis.com`
+or `arcgisonline.com` are consolidated with it, unless they use a different
+explicit `service_id`.
+
 The Wikimedia family is a deliberate special case. Reports for Wikimedia,
 Wikidata, Wikipedia, and Wikimedia Commons are consolidated under
 `service_id` `wikimedia-foundation` and the display name `Wikimedia Foundation
