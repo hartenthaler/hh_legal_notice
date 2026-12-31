@@ -2133,3 +2133,11 @@ msgstr ""
 #: resources/views/page/sections/third-party-services.phtml
 msgid "This happens only when you open a page containing a map, and only to the provider of the map that is currently selected."
 msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the visitor"
+msgstr ""
+
+#: resources/views/page/sections/third-party-services.phtml
+msgid "IP address of the web server"
+msgstr ""

@@ -249,6 +249,14 @@ $check(!str_contains($renderServices($services, false), 'Your browser loads the 
 $check(count($services) === 1 && $services[0]['hosts'] === [], 'A map link does not contact tile servers');
 
 // Without an API key, the core module throws an exception.
+$ownServices = array_filter((new ReflectionClass(LegalNoticeFooterModule::class))->getConstants(), static fn (mixed $value, string $name): bool => str_ends_with($name, '_SERVICE') && is_array($value), ARRAY_FILTER_USE_BOTH);
+$serverSide = array_keys(array_filter($ownServices, static fn (array $service): bool => in_array('IP address of the web server', $service['data'], true)));
+sort($serverSide);
+$check($serverSide === ['GITHUB_VERSION_CHECK_SERVICE', 'WEBTREES_VERSION_CHECK_SERVICE'], 'Only version checks transfer the IP address of the web server');
+$check(count(array_filter($ownServices, static fn (array $service): bool => in_array('IP address of the visitor', $service['data'], true))) === count($ownServices) - 2, 'All other own services name the IP address of the visitor');
+$requestHtml = $renderServices([$ownServices['GITHUB_VERSION_CHECK_SERVICE'], ['name' => 'Other module', 'url' => 'https://other.example/', 'country' => '', 'data' => ['IP addresses']]]);
+$check(str_contains($requestHtml, '<li>IP address of the web server</li>') && str_contains($requestHtml, '<li>IP addresses</li>'), 'Render whose IP address is transferred and keep the label used by other modules');
+
 $google = $named(new Fisharebest\Webtrees\Module\GoogleMaps(), 'google-maps');
 [$services] = $maps([$google]);
 $check(count($services) === 1 && $services[0]['hosts'] === [], 'Keep a known provider that cannot supply its tile layers');
